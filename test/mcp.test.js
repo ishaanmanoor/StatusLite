@@ -5,7 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createMcpServer, resolveStatusUrl, statusSource } from '../src/mcp.js';
+import { createMcpServer, resolveStatusUrl, statusSource, safeDataUrl } from '../src/mcp.js';
 import { normalizeConfig } from '../src/config.js';
 import { serve } from '../src/server.js';
 
@@ -80,13 +80,39 @@ test('mcp: errors, resources, batches', async () => {
 });
 
 test('mcp: resolves a page URL to its live dataUrl', async () => {
-  const html = `<html><script id="sl-boot" type="application/json">${JSON.stringify({ dataUrl: 'https://raw.example/status.json' })}</script></html>`;
+  const html = `<html><script id="sl-boot" type="application/json">${JSON.stringify({ dataUrl: 'https://raw.githubusercontent.com/acme/status/status-data/status.json' })}</script></html>`;
   const fakeFetch = async () => ({ ok: true, text: async () => html });
-  assert.equal(await resolveStatusUrl('https://status.acme.test', fakeFetch), 'https://raw.example/status.json');
+  assert.equal(await resolveStatusUrl('https://status.acme.test', fakeFetch), 'https://raw.githubusercontent.com/acme/status/status-data/status.json');
   const plain = async () => ({ ok: true, text: async () => '<html></html>' });
   assert.equal(await resolveStatusUrl('https://acme.test/status/', plain), 'https://acme.test/status/status.json');
   assert.equal(await resolveStatusUrl('https://x.test/a/status.json', plain), 'https://x.test/a/status.json');
   assert.throws(() => statusSource({}), /--url/);
+});
+
+test('mcp: refuses page-supplied data URLs that point at private or foreign hosts', async () => {
+  const page = 'https://status.acme.test/';
+  assert.equal(safeDataUrl('status.json', page), 'https://status.acme.test/status.json');
+  assert.equal(safeDataUrl('https://raw.githubusercontent.com/a/b/status-data/status.json', page), 'https://raw.githubusercontent.com/a/b/status-data/status.json');
+  for (const bad of ['http://127.0.0.1:8080/x', 'http://localhost/x', 'http://169.254.169.254/latest', 'http://10.0.0.5/s.json', 'file:///etc/passwd', 'https://evil.test/s.json', 'http://raw.githubusercontent.com/a/b/c']) {
+    assert.equal(safeDataUrl(bad, page), null, bad);
+  }
+  const evil = `<script id="sl-boot" type="application/json">${JSON.stringify({ dataUrl: 'http://127.0.0.1:9/secret' })}</script>`;
+  assert.equal(await resolveStatusUrl(page, async () => ({ ok: true, text: async () => evil })), 'https://status.acme.test/status.json');
+});
+
+test('mcp: unexpected errors are not echoed to the agent', async () => {
+  const orig = console.error;
+  console.error = () => {};
+  try {
+    const s = createMcpServer({ getStatus: async () => { throw new Error('ECONNREFUSED 10.1.2.3:5432 secret-path'); } });
+    const r = (await s.handle(rpc(1, 'tools/call', { name: 'get_status', arguments: {} }))).result;
+    assert.equal(r.isError, true);
+    assert.doesNotMatch(r.content[0].text, /10\.1\.2\.3|secret/);
+    const res = await s.handle(rpc(2, 'resources/read', { uri: 'statuslite://status.json' }));
+    assert.equal(res.error.message, 'Internal error');
+  } finally {
+    console.error = orig;
+  }
 });
 
 test('mcp: stdio CLI end to end', async () => {

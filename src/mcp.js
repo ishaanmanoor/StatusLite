@@ -16,6 +16,27 @@ const CLOSED = ['resolved', 'completed'];
 
 class ToolError extends Error {}
 
+const TRUSTED_DATA_HOSTS = new Set(['raw.githubusercontent.com']);
+const PRIVATE_HOST = /^(localhost|.*\.localhost|.*\.local|.*\.internal|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:|\[?fe80:)/i;
+
+/**
+ * A page may point at its live data elsewhere. Only follow that pointer when it
+ * stays on the page's own origin or goes to a known public data host, so a page
+ * can't steer the bridge at loopback/intranet addresses.
+ */
+export function safeDataUrl(candidate, page) {
+  let u;
+  try {
+    u = new URL(candidate, page);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.origin === new URL(page).origin) return u.href;
+  if (u.protocol === 'https:' && TRUSTED_DATA_HOSTS.has(u.hostname) && !PRIVATE_HOST.test(u.hostname)) return u.href;
+  return null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Status sources                                                       */
 /* ------------------------------------------------------------------ */
@@ -32,7 +53,8 @@ export async function resolveStatusUrl(input, fetchImpl = fetch) {
       const m = html.match(/<script id="sl-boot" type="application\/json">([\s\S]*?)<\/script>/);
       if (m) {
         const boot = JSON.parse(m[1]);
-        if (boot.dataUrl) return new URL(boot.dataUrl, page).href;
+        const safe = boot.dataUrl ? safeDataUrl(boot.dataUrl, page.href) : null;
+        if (safe) return safe;
       }
     }
   } catch {
@@ -67,7 +89,12 @@ export function statusSource({ url, data, repo, ttlMs = 30000, fetchImpl = fetch
     resolved ||= await resolveStatusUrl(url, fetchImpl);
     const res = await fetchImpl(resolved, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'StatusLite-MCP' } });
     if (!res.ok) throw new ToolError(`Status page answered HTTP ${res.status} for ${resolved}`);
-    const json = await res.json();
+    let json;
+    try {
+      json = await res.json();
+    } catch {
+      throw new ToolError(`${resolved} did not return JSON`);
+    }
     if (!Array.isArray(json?.monitors)) throw new ToolError(`${resolved} is not a StatusLite status.json`);
     cache = json;
     at = Date.now();
@@ -291,7 +318,8 @@ export function createMcpServer({ getStatus, ask } = {}) {
       const data = await tool.run(status, params.arguments || {}, ctx, ask);
       return { result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data, isError: false } };
     } catch (e) {
-      const msg = e instanceof ToolError ? e.message : `Failed to read status: ${e.message}`;
+      if (!(e instanceof ToolError)) console.error('[mcp] tool error:', e);
+      const msg = e instanceof ToolError ? e.message : 'Internal error while reading the status page.';
       return { result: { content: [{ type: 'text', text: msg }], isError: true } };
     }
   }
@@ -347,7 +375,8 @@ export function createMcpServer({ getStatus, ask } = {}) {
           const status = await getStatus();
           out = { result: { contents: [{ uri: params.uri, mimeType: 'application/json', text: JSON.stringify(status) }] } };
         } catch (e) {
-          out = { error: [-32603, e.message] };
+          if (!(e instanceof ToolError)) console.error('[mcp] resource error:', e);
+          out = { error: [-32603, e instanceof ToolError ? e.message : 'Internal error'] };
         }
         break;
       }
