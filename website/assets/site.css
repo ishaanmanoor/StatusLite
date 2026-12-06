@@ -145,3 +145,4 @@ footer.site a { text-decoration: none; margin-right: 16px; }
 /* keep long code blocks and tables from stretching grid/flex children */
 .steps > *, .grid > *, .flow > * { min-width: 0; }
 body { overflow-x: hidden; }
+.steps { grid-template-columns: minmax(0, 1fr); }
