@@ -136,6 +136,11 @@
         "apiKeyEnv": { "type": "string", "description": "openai-compatible: name of the env var holding the API key." }
       }
     },
+    "mcp": {
+      "type": "object",
+      "description": "Model Context Protocol endpoint for AI agents (self-hosted: POST /mcp).",
+      "properties": { "enabled": { "type": "boolean", "default": true } }
+    },
     "storage": {
       "type": "object",
       "properties": {

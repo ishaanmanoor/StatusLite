@@ -184,12 +184,44 @@
       ${i.url ? `<p class="small"><a href="${esc(i.url)}" rel="noopener">View on GitHub →</a></p>` : ''}`;
     if (!dlg.open) dlg.showModal();
   }
+  /* ---------- #connect: MCP setup for AI agents ---------- */
+  function openConnect() {
+    const page = location.origin + location.pathname.replace(/index\.html$/, '');
+    const remote = boot.mcpEndpoint ? new URL(boot.mcpEndpoint, page).href : '';
+    const args = ['-y', 'github:ishaanmanoor/StatusLite', 'mcp', '--url', page];
+    const json = JSON.stringify({ mcpServers: { statuslite: remote ? { url: remote } : { command: 'npx', args } } }, null, 2);
+    const vscode = JSON.stringify({ servers: { statuslite: remote ? { type: 'http', url: remote } : { type: 'stdio', command: 'npx', args } } }, null, 2);
+    const cli = remote
+      ? `claude mcp add --transport http statuslite ${remote}`
+      : `claude mcp add statuslite -- npx ${args.join(' ')}`;
+    const block = (title, code) => `<h3 style="margin:18px 0 6px;font-size:.95rem">${esc(title)}</h3>
+      <div style="position:relative"><pre style="background:var(--bg-2);padding:12px;border-radius:10px;overflow:auto;font-size:.8rem;margin:0"><code>${esc(code)}</code></pre>
+      <button class="btn btn-ghost" style="position:absolute;top:6px;right:6px;font-size:.75rem;padding:3px 8px" data-copy="${esc(code)}">Copy</button></div>`;
+    $('#dlg-body').innerHTML = `
+      <span class="chip chip-ai">MCP</span>
+      <h2 id="dlg-title" style="font-size:1.3rem;margin-top:10px">Connect an AI agent</h2>
+      <p class="muted small">Give Claude, Cursor, VS Code, Codex or any other agent that supports the Model Context Protocol read-only access to this status page. It can then answer things like “is the API down?” or “what happened last Tuesday?”.</p>
+      ${remote ? `<p class="small">Remote endpoint (Streamable HTTP): <code>${esc(remote)}</code></p>` : '<p class="small muted">Runs locally with Node.js 20+ and git installed.</p>'}
+      ${block('Claude Code', cli)}
+      ${block('Claude Desktop · Cursor · Windsurf · most clients (mcpServers JSON)', json)}
+      ${block('VS Code (.vscode/mcp.json)', vscode)}
+      <p class="small muted" style="margin-top:14px">Tools: get_status, list_services, get_service, list_incidents, get_incident. <a href="https://ishaanmanoor.github.io/StatusLite/docs.html#mcp" rel="noopener">MCP docs →</a></p>`;
+    const dlg = $('#incident-dialog');
+    if (!dlg.open) dlg.showModal();
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1400); } catch { /* blocked */ }
+  });
+
   function route() {
+    if (location.hash === '#connect') return openConnect();
     const m = location.hash.match(/^#incident\/(.+)$/);
     if (m) openIncident(decodeURIComponent(m[1]));
   }
   $('#incident-dialog').addEventListener('close', () => {
-    if (location.hash.startsWith('#incident/')) history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash.startsWith('#incident/') || location.hash === '#connect') history.replaceState(null, '', location.pathname + location.search);
   });
 
   /* ---------- interactions ---------- */

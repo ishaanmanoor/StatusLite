@@ -37,7 +37,7 @@ export function resolveDataUrl(cfg, env = process.env) {
 /** JSON safe to embed inside <script type="application/json">. */
 const embed = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
-export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '' } = {}) {
+export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
   const tpl = fs.readFileSync(path.join(ROOT, 'template', 'index.html'), 'utf8');
   const boot = {
     site: {
@@ -50,6 +50,8 @@ export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '' } = {}
     },
     dataUrl,
     askEndpoint,
+    mcpEndpoint,
+    repo: process.env.GITHUB_REPOSITORY || '',
     snapshot: status,
   };
   const accent = /^#[0-9a-f]{3,8}$/i.test(cfg.site.accent) ? cfg.site.accent : '#3ddc97';
@@ -67,12 +69,12 @@ export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '' } = {}
  * to the root and the live status page to /demo (used by the StatusLite repo
  * itself; forks get just their status page at the root).
  */
-export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl = '', askEndpoint = '' } = {}) {
+export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
   const pageDir = showcase ? path.join(out, 'demo') : out;
   fs.mkdirSync(pageDir, { recursive: true });
 
-  fs.writeFileSync(path.join(pageDir, 'index.html'), renderIndex(cfg, status, { dataUrl, askEndpoint }));
+  fs.writeFileSync(path.join(pageDir, 'index.html'), renderIndex(cfg, status, { dataUrl, askEndpoint, mcpEndpoint }));
   for (const f of ['app.js', 'style.css', 'favicon.svg']) {
     fs.copyFileSync(path.join(ROOT, 'template', f), path.join(pageDir, f));
   }

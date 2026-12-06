@@ -21,7 +21,8 @@ Commands
   validate                Check the config for mistakes
   check                   Run every monitor once and update the data folder
   build                   Build the static status page
-  serve                   Run checks on a schedule and serve the page + API
+  serve                   Run checks on a schedule and serve the page + API (+ /mcp)
+  mcp                     MCP server for AI agents (stdio by default)
   ai brief                Regenerate the AI status brief
   ai postmortem <id>      Write an AI postmortem for an incident (markdown)
   ai weekly               Write an AI weekly reliability report
@@ -33,6 +34,9 @@ Options
   --out <dir>             Build output (default: dist)
   --port <n>              Port for serve (default: 3000, or $PORT)
   --write                 (ai postmortem) save to incidents/<id>-postmortem.md
+  --url <page>            (mcp) any StatusLite page or status.json URL
+  --repo <owner/name>     (mcp) a GitHub-hosted StatusLite repo (reads status-data)
+  --http                  (mcp) serve Streamable HTTP on --port (default 8787) instead of stdio
 `;
 
 function parseArgs(argv) {
@@ -115,6 +119,22 @@ async function main() {
       const cfg = load(args);
       const { serve } = await import('../src/server.js');
       await serve(cfg, { port: Number(args.port || env.PORT || 3000), dataDir, env });
+      return;
+    }
+    case 'mcp': {
+      const { statusSource, createMcpServer, runStdio, serveHttp } = await import('../src/mcp.js');
+      const source = { url: args.url, repo: args.repo, data: args.data };
+      if (!source.url && !source.repo && !source.data && fs.existsSync(path.join('data', 'status.json'))) source.data = 'data';
+      const server = createMcpServer({ getStatus: statusSource(source) });
+      if (args.http) {
+        const port = Number(args.port || env.PORT || 8787);
+        await serveHttp(server, { port });
+        // stderr: stdout is reserved for the protocol in stdio mode, keep the habit here too.
+        console.error(`StatusLite MCP (Streamable HTTP) on http://localhost:${port}/mcp`);
+        return;
+      }
+      console.error(`StatusLite MCP server ready (stdio) for ${source.url || source.repo || source.data}`);
+      await runStdio(server);
       return;
     }
     case 'ai': {

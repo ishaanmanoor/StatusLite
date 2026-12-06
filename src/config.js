@@ -40,6 +40,7 @@ export const DEFAULTS = {
     apiKeyEnv: '',
   },
   storage: { keepChecks: 500, keepDays: 90 },
+  mcp: { enabled: true },
 };
 
 const VALID_TYPES = new Set(['http', 'tcp', 'dns']);
@@ -89,6 +90,7 @@ export function normalizeConfig(raw, env = buildEnv()) {
     github: { ...DEFAULTS.github, ...(raw.github || {}) },
     ai: { ...DEFAULTS.ai, ...(raw.ai || {}) },
     storage: { ...DEFAULTS.storage, ...(raw.storage || {}) },
+    mcp: { ...DEFAULTS.mcp, ...(raw.mcp || {}) },
     monitors: [],
   };
 

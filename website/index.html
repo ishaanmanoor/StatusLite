@@ -55,6 +55,7 @@
           <div class="card"><div class="icon">◎</div><h3>HTTP, TCP and DNS checks</h3><p>Status-code ranges, keyword and JSON assertions, latency thresholds, TLS-expiry warnings, retries and headers with secrets.</p></div>
           <div class="card"><div class="icon">⚑</div><h3>Incidents three ways</h3><p>Outages open and close GitHub issues automatically. You can also write incidents in Markdown or schedule maintenance in the config.</p></div>
           <div class="card"><div class="icon">🔔</div><h3>Alerts everywhere</h3><p>Slack, Discord, Microsoft Teams, Telegram, ntfy or any webhook. Each channel can be filtered by service and event.</p></div>
+          <div class="card"><div class="icon">⌬</div><h3>Any AI agent can connect</h3><p>A built-in MCP server lets Claude, Cursor, VS Code, Codex, Gemini CLI and others ask your status page what's up. It's read-only and needs one line of config.</p></div>
           <div class="card"><div class="icon">⇄</div><h3>Open data</h3><p>JSON API, Atom and RSS feeds, SVG and shields.io badges, plus 90 days of history stored as plain JSON on a branch you own.</p></div>
           <div class="card"><div class="icon">☁</div><h3>Free hosting</h3><p>GitHub Actions runs the checks and GitHub Pages serves the page. A public repo costs $0. You can add a custom domain with one line.</p></div>
           <div class="card"><div class="icon">⬢</div><h3>Or self-host</h3><p><code>statuslite serve</code> runs checks as often as every 10 seconds and serves the page, API and live AI Q&amp;A from one process.</p></div>
@@ -74,6 +75,7 @@
             <li><b>Weekly report</b>: uptime and latency tables, trends and recommendations, every Monday.</li>
             <li><b>Issue analysis</b>: add the <code>ai-report</code> label to any issue to get an analysis comment.</li>
           </ul>
+          <p class="muted"><b>Bring your own agent:</b> every page also speaks <a href="docs.html#mcp">MCP</a>, so Claude, Cursor, VS Code, Codex and others can query it directly. Try <code>claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/</code></p>
           <p class="muted">Claude is the default, using your own API key. Any OpenAI-compatible endpoint, such as Ollama, also works if you want to run fully local.</p>
         </div>
         <div class="card ai-demo">
@@ -95,14 +97,14 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th></th><th>License</th><th>Runs on</th><th>Server needed</th><th>Checks</th><th>Incident timeline</th><th>Built-in AI reports</th></tr></thead>
+            <thead><tr><th></th><th>License</th><th>Runs on</th><th>Server needed</th><th>Checks</th><th>Incident timeline</th><th>Built-in AI reports</th><th>MCP for AI agents</th></tr></thead>
             <tbody>
-              <tr class="us"><td>StatusLite</td><td>MIT</td><td>GitHub Actions + Pages, or Node / Docker</td><td class="yes">No (optional)</td><td>HTTP, TCP, DNS, TLS expiry</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><td>Upptime</td><td>MIT</td><td>GitHub Actions + Pages</td><td class="yes">No</td><td>HTTP-focused</td><td class="yes">GitHub issues</td><td class="no">—</td></tr>
-              <tr><td>Uptime Kuma</td><td>MIT</td><td>Docker container</td><td class="no">Yes</td><td>Many types</td><td class="part">Manual posts</td><td class="no">—</td></tr>
-              <tr><td>Gatus</td><td>Apache-2.0</td><td>Binary / container</td><td class="no">Yes</td><td>Rich conditions</td><td class="no">—</td><td class="no">—</td></tr>
-              <tr><td>Kener</td><td>MIT</td><td>Node app + Redis</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td></tr>
-              <tr><td>OpenStatus</td><td>AGPL-3.0</td><td>Docker Compose, or hosted</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td></tr>
+              <tr class="us"><td>StatusLite</td><td>MIT</td><td>GitHub Actions + Pages, or Node / Docker</td><td class="yes">No (optional)</td><td>HTTP, TCP, DNS, TLS expiry</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td>Upptime</td><td>MIT</td><td>GitHub Actions + Pages</td><td class="yes">No</td><td>HTTP-focused</td><td class="yes">GitHub issues</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>Uptime Kuma</td><td>MIT</td><td>Docker container</td><td class="no">Yes</td><td>Many types</td><td class="part">Manual posts</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>Gatus</td><td>Apache-2.0</td><td>Binary / container</td><td class="no">Yes</td><td>Rich conditions</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>Kener</td><td>MIT</td><td>Node app + Redis</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>OpenStatus</td><td>AGPL-3.0</td><td>Docker Compose, or hosted</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td></tr>
             </tbody>
           </table>
         </div>

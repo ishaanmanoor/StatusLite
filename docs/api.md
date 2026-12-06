@@ -22,6 +22,7 @@ Self-hosted only:
 | `GET /api/v1/status` | Same as `status.json` |
 | `GET /api/v1/monitors/<id>/history` | Raw checks and daily rollups |
 | `POST /api/v1/ask` | `{ "question": "..." }` returns `{ "answer": "..." }` (needs `publicAsk`) |
+| `POST /mcp` | MCP endpoint for AI agents (Streamable HTTP); see [AI agents (MCP)](mcp.md) |
 | `GET /healthz` | Liveness probe |
 
 All JSON endpoints send `Access-Control-Allow-Origin: *`.
