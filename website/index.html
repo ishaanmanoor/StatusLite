@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StatusLite: open-source status pages, free on GitHub</title>
+  <meta name="description" content="Plug-and-play, open-source status page. Runs free on GitHub Actions + Pages or as one tiny Node process. Built-in AI incident reports." />
+  <meta property="og:title" content="StatusLite: open-source status pages" />
+  <meta property="og:description" content="Fork, edit one JSON file, done. Free on GitHub. AI-written incident reports." />
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12161f"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#3ddc97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>StatusLite</a>
+      <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
+      <nav class="nav-links" aria-label="Main">
+        <a href="actions.html">GitHub Actions setup</a>
+        <a href="docs.html">Docs</a>
+        <a href="demo/">Live demo</a>
+        <a href="about.html">About</a>
+        <a class="btn btn-sm" href="https://github.com/ishaanmanoor/StatusLite">★ GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <a class="eyebrow" href="actions.html">New · Zero servers: runs entirely on GitHub Actions →</a>
+      <h1>Status pages that<br /><span class="grad">set themselves up.</span></h1>
+      <p class="lead">StatusLite is an open-source, plug-and-play status page. Edit one JSON file and get uptime monitoring, incident history, alerts, badges, feeds and AI-written incident reports, hosted free on GitHub or in one tiny container.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/ishaanmanoor/StatusLite/generate">Use this template</a>
+        <a class="btn" href="demo/">See the live demo</a>
+        <a class="btn" href="actions.html">How it works</a>
+      </div>
+      <div class="install"><span>$</span><b>docker run -p 3000:3000 -v $PWD:/config ghcr.io/ishaanmanoor/statuslite</b><button class="copy" data-copy="docker run -p 3000:3000 -v $PWD:/config ghcr.io/ishaanmanoor/statuslite" aria-label="Copy command">Copy</button></div>
+
+      <div class="frame">
+        <div class="frame-bar"><i></i><i></i><i></i><span>ishaanmanoor.github.io/StatusLite/demo</span></div>
+        <iframe src="demo/" title="Live StatusLite demo" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>Everything a status page needs. Nothing it doesn't.</h2>
+          <p>The core has zero runtime dependencies. The page is plain HTML, CSS and about 10 KB of JavaScript. It still covers what paid status pages charge for.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="card"><div class="icon">⚡</div><h3>Plug and play</h3><p>Click “Use this template”, turn on Pages and edit <code>statuslite.config.json</code>. The first check runs within five minutes.</p></div>
+          <div class="card"><div class="icon">✦</div><h3>AI that writes the reports</h3><p>Claude writes a plain-English status brief, weekly reliability reports and postmortem drafts from your real check data, then opens them as PRs for you to review.</p></div>
+          <div class="card"><div class="icon">◎</div><h3>HTTP, TCP and DNS checks</h3><p>Status-code ranges, keyword and JSON assertions, latency thresholds, TLS-expiry warnings, retries and headers with secrets.</p></div>
+          <div class="card"><div class="icon">⚑</div><h3>Incidents three ways</h3><p>Outages open and close GitHub issues automatically. You can also write incidents in Markdown or schedule maintenance in the config.</p></div>
+          <div class="card"><div class="icon">🔔</div><h3>Alerts everywhere</h3><p>Slack, Discord, Microsoft Teams, Telegram, ntfy or any webhook. Each channel can be filtered by service and event.</p></div>
+          <div class="card"><div class="icon">⇄</div><h3>Open data</h3><p>JSON API, Atom and RSS feeds, SVG and shields.io badges, plus 90 days of history stored as plain JSON on a branch you own.</p></div>
+          <div class="card"><div class="icon">☁</div><h3>Free hosting</h3><p>GitHub Actions runs the checks and GitHub Pages serves the page. A public repo costs $0. You can add a custom domain with one line.</p></div>
+          <div class="card"><div class="icon">⬢</div><h3>Or self-host</h3><p><code>statuslite serve</code> runs checks as often as every 10 seconds and serves the page, API and live AI Q&amp;A from one process.</p></div>
+          <div class="card"><div class="icon">◐</div><h3>Looks good</h3><p>Dark and light themes, an accent colour, your logo, 90-day uptime bars, latency sparklines, accessible markup, and it works on mobile.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap grid grid-2" style="align-items:center;gap:40px">
+        <div>
+          <h2>Ask your status page what happened.</h2>
+          <p class="muted">StatusLite gives an AI model your real data: uptime rollups, raw checks, error messages and incident notes. The prompts forbid guessing at causes the data doesn't show.</p>
+          <ul class="muted">
+            <li><b>Status brief</b>: a short summary at the top of the page, refreshed when status changes.</li>
+            <li><b>Postmortems</b>: one click in Actions turns an incident into a draft PR with a timeline, impact and follow-ups.</li>
+            <li><b>Weekly report</b>: uptime and latency tables, trends and recommendations, every Monday.</li>
+            <li><b>Issue analysis</b>: add the <code>ai-report</code> label to any issue to get an analysis comment.</li>
+          </ul>
+          <p class="muted">Claude is the default, using your own API key. Any OpenAI-compatible endpoint, such as Ollama, also works if you want to run fully local.</p>
+        </div>
+        <div class="card ai-demo">
+          <span class="chip">AI brief</span>
+          <p style="color:var(--text);font-size:1.05rem">The API is responding slowly (around 2.8 s) since 14:05 UTC, so checkout may take longer than usual. Every other service is operational, and 30-day uptime across all services is 99.97%.</p>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0" />
+          <span class="chip">Postmortem draft · excerpt</span>
+          <p><b style="color:var(--text)">Impact.</b> The API returned HTTP 503 for 38 minutes (14:05–14:43 UTC); 11 of 12 checks failed in that window. The website and docs stayed up.</p>
+          <p style="margin-top:8px"><b style="color:var(--text)">Root cause.</b> To be confirmed by the team. The errors began right after a latency spike, which points to upstream saturation rather than a deploy.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>How it compares</h2>
+          <p>StatusLite builds on ideas from great open-source projects: Upptime's serverless GitHub workflow, Gatus's config-as-code checks, Uptime Kuma's notification breadth and cState's Markdown incidents. It puts them together in one lightweight package.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>License</th><th>Runs on</th><th>Server needed</th><th>Checks</th><th>Incident timeline</th><th>Built-in AI reports</th></tr></thead>
+            <tbody>
+              <tr class="us"><td>StatusLite</td><td>MIT</td><td>GitHub Actions + Pages, or Node / Docker</td><td class="yes">No (optional)</td><td>HTTP, TCP, DNS, TLS expiry</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td>Upptime</td><td>MIT</td><td>GitHub Actions + Pages</td><td class="yes">No</td><td>HTTP-focused</td><td class="yes">GitHub issues</td><td class="no">—</td></tr>
+              <tr><td>Uptime Kuma</td><td>MIT</td><td>Docker container</td><td class="no">Yes</td><td>Many types</td><td class="part">Manual posts</td><td class="no">—</td></tr>
+              <tr><td>Gatus</td><td>Apache-2.0</td><td>Binary / container</td><td class="no">Yes</td><td>Rich conditions</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>Kener</td><td>MIT</td><td>Node app + Redis</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td></tr>
+              <tr><td>OpenStatus</td><td>AGPL-3.0</td><td>Docker Compose, or hosted</td><td class="no">Yes</td><td>Yes</td><td class="yes">Yes</td><td class="no">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:.85rem;margin-top:12px">Based on each project's public documentation at the time of writing. Spotted something out of date? <a href="https://github.com/ishaanmanoor/StatusLite/edit/main/website/index.html">Send a fix</a>.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>Live in three steps</h2>
+          <p>No servers, databases or build tools. <a href="actions.html">Read the full GitHub Actions guide →</a></p>
+        </div>
+        <div class="steps">
+          <div class="card step"><h3>Create your copy</h3><p>Click <a href="https://github.com/ishaanmanoor/StatusLite/generate">Use this template</a> and make the repository public, so Actions minutes and Pages are free.</p></div>
+          <div class="card step"><h3>Turn on GitHub Pages</h3><p>Go to <b>Settings → Pages → Source</b> and choose <b>GitHub Actions</b>. Optionally add an <code>ANTHROPIC_API_KEY</code> secret for AI and webhook secrets for alerts.</p></div>
+          <div class="card step"><h3>List what to watch</h3><p>Edit <code>statuslite.config.json</code> and commit. Your page is published at <code>https://&lt;you&gt;.github.io/&lt;repo&gt;/</code>.</p>
+<pre class="code">{
+  <span class="k">"site"</span>: { <span class="k">"title"</span>: <span class="s">"Acme Status"</span> },
+  <span class="k">"monitors"</span>: [
+    { <span class="k">"name"</span>: <span class="s">"Website"</span>, <span class="k">"url"</span>: <span class="s">"https://acme.com"</span> },
+    { <span class="k">"name"</span>: <span class="s">"API"</span>, <span class="k">"url"</span>: <span class="s">"https://api.acme.com/health"</span>,
+      <span class="k">"expect"</span>: { <span class="k">"json"</span>: { <span class="k">"path"</span>: <span class="s">"status"</span>, <span class="k">"equals"</span>: <span class="s">"ok"</span> } } }
+  ]
+}</pre></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div><a href="actions.html">Actions setup</a><a href="docs.html">Docs</a><a href="about.html">About</a><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></div>
+      <div>MIT licensed · Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors</div>
+    </div>
+  </footer>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

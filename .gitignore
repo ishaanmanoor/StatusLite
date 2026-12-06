@@ -1,0 +1,11 @@
+node_modules/
+data/
+dist/
+.ci-data/
+.ci-dist/
+.statuslite-site/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

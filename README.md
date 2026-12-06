@@ -1,0 +1,109 @@
+<div align="center">
+
+<img src="template/favicon.svg" width="64" height="64" alt="" />
+
+# StatusLite
+
+**Plug-and-play, open-source status pages. Free on GitHub. AI-written incident reports.**
+
+[Website](https://ishaanmanoor.github.io/StatusLite/) · [Live demo](https://ishaanmanoor.github.io/StatusLite/demo/) · [GitHub Actions setup](https://ishaanmanoor.github.io/StatusLite/actions.html) · [Docs](https://ishaanmanoor.github.io/StatusLite/docs.html)
+
+[![CI](https://github.com/ishaanmanoor/StatusLite/actions/workflows/ci.yml/badge.svg)](https://github.com/ishaanmanoor/StatusLite/actions/workflows/ci.yml)
+[![Demo status](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ishaanmanoor/StatusLite/status-data/badges/status.json)](https://ishaanmanoor.github.io/StatusLite/demo/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3ddc97.svg)](LICENSE)
+
+</div>
+
+---
+
+StatusLite turns **one JSON file** into a status page with uptime monitoring, 90-day history, incidents, maintenance windows, alerts, badges, feeds and a JSON API. Claude writes the status brief, weekly reports and postmortem drafts from your real check data.
+
+- **Zero servers**: GitHub Actions runs the checks and GitHub Pages hosts the page, for $0 on public repos.
+- **Or one container**: `statuslite serve` gives you checks every 10 s or more, live API and AI Q&A.
+- **Lightweight**: zero runtime dependencies in the core, plain JSON storage, and about 10 KB of page JavaScript.
+- **HTTP, TCP, DNS** checks with status ranges, keyword and JSON assertions, latency thresholds, TLS-expiry warnings and retries.
+- **Incidents four ways**: automatic outage issues, maintainer GitHub issues (comments become updates), Markdown files, and scheduled maintenance.
+- **Alerts**: Slack, Discord, Teams, Telegram, ntfy and webhooks.
+- **AI**: status brief, weekly report, postmortem PRs, issue analysis, and Q&A. Claude by default; any OpenAI-compatible local model works too.
+- **Private by default**: monitor URLs never reach public data, and only trusted authors can post incidents.
+
+## Quick start: GitHub Actions (5 minutes, free)
+
+1. **[Use this template](https://github.com/ishaanmanoor/StatusLite/generate)** and create a **public** repository.
+2. **Settings → Pages → Source → GitHub Actions.**
+3. Edit **`statuslite.config.json`**:
+
+   ```json
+   {
+     "site": { "title": "Acme Status" },
+     "monitors": [
+       { "name": "Website", "url": "https://acme.com" },
+       { "name": "API", "url": "https://api.acme.com/health", "expect": { "json": { "path": "status", "equals": "ok" } } },
+       { "name": "Database", "type": "tcp", "host": "db.acme.com", "port": 5432 }
+     ]
+   }
+   ```
+
+4. Optional secrets: `ANTHROPIC_API_KEY` (AI), `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, or any `${NAME}` you use in the config.
+5. **Actions → Monitor → Run workflow**, then **Actions → Site → Run workflow**.
+
+Your page is live at `https://<you>.github.io/<repo>/`. → [Full guide](https://ishaanmanoor.github.io/StatusLite/actions.html)
+
+## Quick start: Docker
+
+```bash
+docker run -d -p 3000:3000 -v "$PWD:/config" -e ANTHROPIC_API_KEY=... ghcr.io/ishaanmanoor/statuslite
+```
+
+## Quick start: Node
+
+```bash
+git clone https://github.com/ishaanmanoor/StatusLite && cd StatusLite
+npm install && npm run dev   # http://localhost:3000
+```
+
+## How it works (GitHub mode)
+
+```
+ every 5 min                       on push / hourly / status change
+┌──────────────┐  JSON   ┌─────────────────┐   build   ┌──────────────┐
+│ monitor.yml  │ ──────▶ │ status-data     │ ────────▶ │ GitHub Pages │
+│ HTTP/TCP/DNS │         │ branch (history,│           │ status page  │
+│ alerts, AI   │         │ badges, feeds)  │ ◀──────── │ (live fetch) │
+└──────┬───────┘         └─────────────────┘   fetch   └──────────────┘
+       │ outage ▶ opens issue · recovery ▶ closes it
+       ▼
+  GitHub Issues  (maintainer comments = incident updates on the page)
+```
+
+Data is kept on a separate `status-data` branch, squashed to one commit per run, so `main` stays clean and can be [fully protected](docs/rulesets.md).
+
+## CLI
+
+```
+statuslite init | validate | check | build | serve
+statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
+```
+
+## Documentation
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | [Configuration](docs/configuration.md) |
+| [GitHub Actions](docs/github-actions.md) | [Monitors & checks](docs/monitors.md) |
+| [Self-hosting & Docker](docs/self-hosting.md) | [Incidents & maintenance](docs/incidents.md) |
+| [AI features](docs/ai.md) | [Notifications](docs/notifications.md) |
+| [API, feeds & badges](docs/api.md) | [Rulesets & branch protection](docs/rulesets.md) |
+| [Comparison](docs/comparison.md) | [FAQ](docs/faq.md) |
+
+## Inspiration
+
+StatusLite builds on ideas from [Upptime](https://github.com/upptime/upptime), [Gatus](https://github.com/TwiN/gatus), [Uptime Kuma](https://github.com/louislam/uptime-kuma), [cState](https://github.com/cstate/cstate) and [Kener](https://github.com/rajnandan1/kener). It's an independent implementation and shares no code with them. See the [comparison](docs/comparison.md).
+
+## Contributing
+
+PRs welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for the push and pull workflow (`main` is protected by rulesets). Please report security issues privately; see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © ishaanmanoor and contributors

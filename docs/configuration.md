@@ -1,0 +1,81 @@
+# Configuration
+
+All settings live in `statuslite.config.json`. Only `monitors` is required. Add `"$schema": "./schema/config.schema.json"` at the top to get autocomplete and validation in your editor. `${NAME}` placeholders anywhere are replaced from environment variables or GitHub secrets.
+
+## site
+
+| Key | Default | Description |
+|---|---|---|
+| `title` | `"Status"` | Page title and header text |
+| `description` | | Meta description and feed description |
+| `url` | | Public URL of the page, used in alerts and feeds |
+| `logo` | | Image URL; replaces the title in the header |
+| `favicon` | built-in | Favicon URL |
+| `theme` | `"auto"` | `auto`, `light` or `dark` (visitors can toggle) |
+| `accent` | `"#3ddc97"` | Brand colour (hex) |
+| `links` | `[]` | Header links: `[{ "label": "Docs", "url": "https://..." }]` |
+| `footer` | | Footer text |
+| `cname` | | Custom domain for GitHub Pages |
+| `dataUrl` | `"auto"` | Live data source. `auto` uses the `status-data` branch on GitHub Actions; `none` shows only the snapshot from build time; or any URL |
+| `refreshSeconds` | `60` | How often the open page refreshes data |
+
+## defaults
+
+Applied to every monitor unless the monitor overrides them.
+
+| Key | Default | Description |
+|---|---|---|
+| `type` | `"http"` | `http`, `tcp` or `dns` |
+| `interval` | `60` | Seconds between checks (self-hosted; Actions runs every 5 min) |
+| `timeout` | `10000` | Milliseconds before a check fails |
+| `retries` | `1` | Extra attempts before marking a check down (reduces flapping) |
+| `degradedMs` | `2000` | Responses slower than this are "degraded" |
+| `sslWarnDays` | `14` | Degraded when the TLS certificate expires within N days (`0` = off) |
+
+## monitors
+
+See [Monitors & checks](monitors.md) for every option.
+
+## maintenance
+
+```json
+"maintenance": [
+  { "title": "Database upgrade", "start": "2026-12-20T02:00:00Z", "end": "2026-12-20T03:00:00Z",
+    "monitors": ["api"], "description": "Expect brief read-only periods." }
+]
+```
+
+During the window, failing checks for the listed monitors (or all, if `monitors` is empty) count as **maintenance**: they send no alerts and don't count against uptime.
+
+## notifications
+
+See [Notifications](notifications.md).
+
+## github
+
+| Key | Default | Description |
+|---|---|---|
+| `issues` | `true` | Open an issue on outage, close it on recovery, and show maintainer incident issues on the page |
+| `label` | `"incident"` | Label that marks incident issues |
+| `assignees` | `[]` | GitHub usernames to assign to outage issues |
+
+## ai
+
+| Key | Default | Description |
+|---|---|---|
+| `enabled` | `true` | Master switch (AI also needs a key) |
+| `provider` | `"anthropic"` | `anthropic` or `openai-compatible` |
+| `model` | `"claude-opus-5-5"` | Model id |
+| `effort` | `"medium"` | Reasoning effort for reports: `low` to `max` |
+| `summary` | `true` | Show the AI status brief on the page |
+| `summaryEveryMinutes` | `60` | Refresh the brief at least this often (also refreshed on every status change) |
+| `publicAsk` | `false` | Self-hosted: let visitors ask questions |
+| `baseUrl` | | `openai-compatible` endpoint, e.g. `http://localhost:11434/v1` |
+| `apiKeyEnv` | | `openai-compatible`: name of the env var that holds the key |
+
+## storage
+
+| Key | Default | Description |
+|---|---|---|
+| `keepChecks` | `500` | Raw checks kept per monitor |
+| `keepDays` | `90` | Days of daily rollups kept |

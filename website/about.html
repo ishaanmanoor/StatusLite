@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About StatusLite</title>
+  <meta name="description" content="Why StatusLite exists, the principles behind it, and how to contribute." />
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12161f"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#3ddc97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>StatusLite</a>
+      <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
+      <nav class="nav-links" aria-label="Main">
+        <a href="actions.html">GitHub Actions setup</a>
+        <a href="docs.html">Docs</a>
+        <a href="demo/">Live demo</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a class="btn btn-sm" href="https://github.com/ishaanmanoor/StatusLite">★ GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <span class="eyebrow">About the project</span>
+      <h1>Status pages should be <span class="grad">boring infrastructure.</span></h1>
+      <p>Free, owned by you, and impossible to forget to set up. StatusLite exists because a status page shouldn't cost a monthly fee, need its own server, or take an afternoon to configure.</p>
+    </section>
+
+    <section style="padding:10px 0 40px">
+      <div class="grid grid-3">
+        <div class="card"><div class="icon">◇</div><h3>Lightweight by design</h3><p>The core has zero runtime dependencies and plain JSON storage. The page loads about 10 KB of JavaScript with no frameworks, web fonts or trackers.</p></div>
+        <div class="card"><div class="icon">⌘</div><h3>Config as code</h3><p>One JSON file, with a schema for editor autocomplete. Every change is reviewed in a pull request, and history lives in git.</p></div>
+        <div class="card"><div class="icon">⇆</div><h3>Runs anywhere</h3><p>GitHub Actions for $0, or one Node process or container on any VPS, Raspberry Pi or Kubernetes cluster. The config is the same either way.</p></div>
+        <div class="card"><div class="icon">✦</div><h3>AI as a writer, not a guesser</h3><p>AI writes the summaries and postmortems people skip. The prompts forbid inventing causes, and drafts arrive as PRs for a human to approve.</p></div>
+        <div class="card"><div class="icon">⛨</div><h3>Private by default</h3><p>Monitor URLs stay out of public data, secrets stay in your secret store, and only trusted maintainers can post incidents.</p></div>
+        <div class="card"><div class="icon">♥</div><h3>Open source, MIT</h3><p>Use it commercially, fork it, rebrand it. Contributions are welcome, from typo fixes to new check types.</p></div>
+      </div>
+    </section>
+
+    <section style="padding:30px 0 40px">
+      <h2>Standing on shoulders</h2>
+      <p class="muted" style="max-width:760px">StatusLite builds on ideas proven by other open-source projects. <b>Upptime</b> showed that GitHub Actions, Issues and Pages can be a whole monitoring stack. <b>Gatus</b> showed how much one config file can express. <b>Uptime Kuma</b> set the bar for notifications and polish. <b>cState</b> made Markdown incidents feel natural. StatusLite is an independent implementation that combines those ideas and adds AI reporting. It shares no code with them. If one of them fits you better, use it; they're all great.</p>
+    </section>
+
+    <section style="padding:30px 0 40px">
+      <h2>How we work</h2>
+      <div class="grid grid-2">
+        <div class="card"><h3>Pull requests, always</h3><p><code>main</code> is protected by a repository ruleset: changes land through pull requests with passing CI (<code>ci</code> check), one approval, resolved review threads and linear history. Force-pushes and deletion are blocked. Data written by the bot goes to <code>status-data</code>, which cannot be deleted.</p></div>
+        <div class="card"><h3>Contributing</h3><p>Fork the repo, create a branch, run <code>npm test</code>, then open a PR using the template. See <a href="https://github.com/ishaanmanoor/StatusLite/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for the full workflow, including how to pull upstream changes into your copy.</p></div>
+        <div class="card"><h3>Security</h3><p>Please report vulnerabilities privately through <a href="https://github.com/ishaanmanoor/StatusLite/security/advisories/new">GitHub security advisories</a>. See <a href="https://github.com/ishaanmanoor/StatusLite/blob/main/SECURITY.md">SECURITY.md</a>.</p></div>
+        <div class="card"><h3>Roadmap</h3><p>Planned: heartbeat (push) monitors, email subscribers, multi-region checks through workflow matrices, a status-page widget embed, and translations. Vote or propose in <a href="https://github.com/ishaanmanoor/StatusLite/issues">issues</a>.</p></div>
+      </div>
+    </section>
+
+    <section style="padding:30px 0 80px">
+      <h2>Maintainer</h2>
+      <p class="muted">Created and maintained by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a>. Released under the <a href="https://github.com/ishaanmanoor/StatusLite/blob/main/LICENSE">MIT License</a>.</p>
+      <div class="cta" style="justify-content:flex-start"><a class="btn btn-primary" href="https://github.com/ishaanmanoor/StatusLite">Star on GitHub</a><a class="btn" href="https://github.com/ishaanmanoor/StatusLite/issues/new/choose">Open an issue</a></div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div><a href="./">Home</a><a href="docs.html">Docs</a><a href="about.html">About</a><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></div>
+      <div>MIT licensed · Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors</div>
+    </div>
+  </footer>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

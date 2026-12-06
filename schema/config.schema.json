@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ishaanmanoor/StatusLite/main/schema/config.schema.json",
+  "title": "StatusLite configuration",
+  "type": "object",
+  "required": ["monitors"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "site": {
+      "type": "object",
+      "description": "How the status page looks.",
+      "properties": {
+        "title": { "type": "string", "description": "Page and browser-tab title." },
+        "description": { "type": "string" },
+        "url": { "type": "string", "description": "Public URL of the status page (used in alerts and feeds)." },
+        "logo": { "type": "string", "description": "Logo image URL; replaces the title in the header." },
+        "favicon": { "type": "string" },
+        "theme": { "enum": ["auto", "light", "dark"], "default": "auto" },
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{3,8}$", "default": "#3ddc97" },
+        "links": {
+          "type": "array",
+          "items": { "type": "object", "required": ["label", "url"], "properties": { "label": { "type": "string" }, "url": { "type": "string" } } }
+        },
+        "cname": { "type": "string", "description": "Custom domain for GitHub Pages, e.g. status.example.com." },
+        "footer": { "type": "string" },
+        "dataUrl": { "type": "string", "description": "Where the page fetches live data. 'auto' (default) uses the status-data branch on GitHub; 'none' uses only the baked snapshot." },
+        "refreshSeconds": { "type": "integer", "minimum": 20, "default": 60 }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "type": "object",
+      "description": "Default values applied to every monitor.",
+      "properties": {
+        "type": { "enum": ["http", "tcp", "dns"] },
+        "interval": { "type": "integer", "minimum": 10, "description": "Seconds between checks (self-hosted mode). GitHub Actions runs every 5 minutes." },
+        "timeout": { "type": "integer", "description": "Milliseconds." },
+        "retries": { "type": "integer", "minimum": 0 },
+        "degradedMs": { "type": "integer", "description": "Responses slower than this are 'degraded'." },
+        "sslWarnDays": { "type": "integer", "description": "Mark degraded when the TLS certificate expires within this many days. 0 disables." }
+      }
+    },
+    "monitors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": { "type": "string", "description": "Stable id used in URLs and history files. Defaults to a slug of the name." },
+          "name": { "type": "string" },
+          "group": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "enum": ["http", "tcp", "dns"], "default": "http" },
+          "url": { "type": "string", "description": "http: URL to request. Supports ${SECRET} placeholders." },
+          "method": { "type": "string", "default": "GET" },
+          "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+          "body": {},
+          "followRedirects": { "type": "boolean", "default": true },
+          "expect": {
+            "type": "object",
+            "properties": {
+              "status": { "description": "e.g. 200, \"200-299\", \"2xx\" or a list of these.", "default": "200-399" },
+              "keyword": { "type": "string", "description": "Body must contain this text." },
+              "notKeyword": { "type": "string", "description": "Body must not contain this text." },
+              "json": { "type": "object", "properties": { "path": { "type": "string" }, "equals": {} }, "required": ["path"] },
+              "contains": { "type": "string", "description": "dns: a record must contain this value." }
+            }
+          },
+          "host": { "type": "string", "description": "tcp: host name or IP." },
+          "port": { "type": "integer", "description": "tcp: port." },
+          "hostname": { "type": "string", "description": "dns: name to resolve." },
+          "recordType": { "enum": ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV", "CAA"] },
+          "server": { "type": "string", "description": "dns: resolver IP to ask." },
+          "public": { "type": "boolean", "description": "Link the service name to its URL on the page. URLs are hidden by default." },
+          "link": { "type": "string", "description": "Link shown on the page instead of the checked URL." },
+          "interval": { "type": "integer" },
+          "timeout": { "type": "integer" },
+          "retries": { "type": "integer" },
+          "degradedMs": { "type": "integer" },
+          "sslWarnDays": { "type": "integer" }
+        }
+      }
+    },
+    "maintenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": "string", "format": "date-time" },
+          "monitors": { "type": "array", "items": { "type": "string" }, "description": "Monitor ids. Empty = all." }
+        }
+      }
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "enum": ["slack", "discord", "teams", "telegram", "ntfy", "webhook"] },
+          "url": { "type": "string" },
+          "token": { "type": "string", "description": "telegram bot token" },
+          "chatId": { "type": "string", "description": "telegram chat id" },
+          "headers": { "type": "object" },
+          "on": { "type": "array", "items": { "enum": ["up", "down", "degraded"] } },
+          "monitors": { "type": "array", "items": { "type": "string" } },
+          "enabled": { "type": "boolean" }
+        }
+      }
+    },
+    "github": {
+      "type": "object",
+      "properties": {
+        "issues": { "type": "boolean", "default": true, "description": "Open an issue on outage, close on recovery, and show maintainer incident issues." },
+        "label": { "type": "string", "default": "incident" },
+        "assignees": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "provider": { "enum": ["anthropic", "openai-compatible"], "default": "anthropic" },
+        "model": { "type": "string", "default": "claude-opus-5-5" },
+        "effort": { "enum": ["low", "medium", "high", "xhigh", "max"], "default": "medium" },
+        "summary": { "type": "boolean", "default": true, "description": "Show an AI status brief at the top of the page." },
+        "summaryEveryMinutes": { "type": "integer", "default": 60 },
+        "publicAsk": { "type": "boolean", "default": false, "description": "Self-hosted only: let visitors ask questions about the status." },
+        "baseUrl": { "type": "string", "description": "openai-compatible: e.g. http://localhost:11434/v1 for Ollama." },
+        "apiKeyEnv": { "type": "string", "description": "openai-compatible: name of the env var holding the API key." }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "keepChecks": { "type": "integer", "default": 500 },
+        "keepDays": { "type": "integer", "default": 90 }
+      }
+    }
+  }
+}

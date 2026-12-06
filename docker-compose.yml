@@ -1,0 +1,13 @@
+services:
+  statuslite:
+    image: ghcr.io/ishaanmanoor/statuslite:latest
+    # build: .   # uncomment to build from source
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./:/config # statuslite.config.json, incidents/ and data/ live here
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}

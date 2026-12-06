@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ishaanmanoor/StatusLite/main/schema/config.schema.json",
+  "site": {
+    "title": "Acme Status",
+    "description": "Live status of Acme services.",
+    "url": ""
+  },
+  "monitors": [
+    { "name": "Website", "url": "https://example.com" },
+    { "name": "API", "url": "https://example.com/health", "expect": { "status": "200-299" } }
+  ],
+  "notifications": [
+    { "type": "slack", "url": "${SLACK_WEBHOOK_URL}" }
+  ]
+}

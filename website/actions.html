@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Run StatusLite on GitHub Actions: plug-and-play setup</title>
+  <meta name="description" content="Step-by-step: a free status page powered by GitHub Actions and GitHub Pages in about five minutes." />
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12161f"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#3ddc97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>StatusLite</a>
+      <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
+      <nav class="nav-links" aria-label="Main">
+        <a href="actions.html" aria-current="page">GitHub Actions setup</a>
+        <a href="docs.html">Docs</a>
+        <a href="demo/">Live demo</a>
+        <a href="about.html">About</a>
+        <a class="btn btn-sm" href="https://github.com/ishaanmanoor/StatusLite">★ GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <span class="eyebrow">≈ 5 minutes · $0 · no servers</span>
+      <h1>Your status page, <span class="grad">powered by GitHub Actions.</span></h1>
+      <p>GitHub runs the checks, stores the history and hosts the page. You only edit one JSON file. This guide covers every click.</p>
+      <div class="cta" style="justify-content:flex-start;margin-top:24px">
+        <a class="btn btn-primary" href="https://github.com/ishaanmanoor/StatusLite/generate">Use this template</a>
+        <a class="btn" href="docs.html#github-actions">Reference docs</a>
+      </div>
+    </section>
+
+    <h2>How it works</h2>
+    <div class="flow">
+      <div class="card"><h3>⏱ Monitor workflow</h3><p>Runs every 5 minutes and checks each service with HTTP, TCP or DNS.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>🌿 status-data branch</h3><p>Results, 90-day history, badges and feeds are saved as JSON. Your <code>main</code> branch stays clean.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>🚀 Site workflow</h3><p>Builds the page and deploys it to GitHub Pages hourly and whenever a status changes.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>👀 Visitors</h3><p>The page pulls the newest data from the branch, so it stays fresh between deploys.</p></div>
+    </div>
+    <p class="muted">When a service goes down, StatusLite opens a GitHub issue labelled <code>incident</code> and sends your alerts. When the service recovers, it closes the issue with the downtime duration. Comments you add to that issue show up on the page as incident updates.</p>
+
+    <section style="padding:40px 0">
+      <h2>Setup</h2>
+      <div class="steps">
+        <div class="card step">
+          <h3>Create your repository from the template</h3>
+          <p>Open <a href="https://github.com/ishaanmanoor/StatusLite">ishaanmanoor/StatusLite</a> and click <b>Use this template → Create a new repository</b>. Make it <b>public</b>: Actions minutes and Pages are free for public repositories.</p>
+          <p class="muted">Prefer forking? That works too, but GitHub turns off scheduled workflows in forks. Go to the fork's <b>Actions</b> tab and click <b>“I understand my workflows, enable them”</b>.</p>
+        </div>
+        <div class="card step">
+          <h3>Turn on GitHub Pages</h3>
+          <p>In the new repo, go to <b>Settings → Pages → Build and deployment → Source</b> and choose <b>GitHub Actions</b>. Nothing else is needed.</p>
+        </div>
+        <div class="card step">
+          <h3>Tell it what to watch</h3>
+          <p>Edit <code>statuslite.config.json</code> in the GitHub editor (press <kbd>.</kbd> in the repo to open it). Replace the demo monitors with your own and commit to <code>main</code>.</p>
+<pre class="code">{
+  <span class="k">"site"</span>: {
+    <span class="k">"title"</span>: <span class="s">"Acme Status"</span>,
+    <span class="k">"url"</span>: <span class="s">"https://acme.github.io/status/"</span>
+  },
+  <span class="k">"monitors"</span>: [
+    { <span class="k">"name"</span>: <span class="s">"Website"</span>, <span class="k">"url"</span>: <span class="s">"https://acme.com"</span>, <span class="k">"group"</span>: <span class="s">"Public"</span> },
+    { <span class="k">"name"</span>: <span class="s">"API"</span>, <span class="k">"url"</span>: <span class="s">"https://api.acme.com/health"</span>,
+      <span class="k">"headers"</span>: { <span class="k">"Authorization"</span>: <span class="s">"Bearer ${API_HEALTH_TOKEN}"</span> } },
+    { <span class="k">"name"</span>: <span class="s">"Postgres"</span>, <span class="k">"type"</span>: <span class="s">"tcp"</span>, <span class="k">"host"</span>: <span class="s">"db.acme.com"</span>, <span class="k">"port"</span>: 5432 }
+  ]
+}</pre>
+        </div>
+        <div class="card step">
+          <h3>Add secrets (optional)</h3>
+          <p>Go to <b>Settings → Secrets and variables → Actions → New repository secret</b>. Every secret is available in the config as <code>${NAME}</code>, so you never need to edit a workflow file.</p>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead><tr><th>Secret</th><th>Turns on</th></tr></thead>
+              <tbody>
+                <tr><td><code>ANTHROPIC_API_KEY</code></td><td>AI status brief, weekly reports, postmortem PRs, issue analysis</td></tr>
+                <tr><td><code>SLACK_WEBHOOK_URL</code></td><td>Slack alerts (with <code>{"type":"slack","url":"${SLACK_WEBHOOK_URL}"}</code>)</td></tr>
+                <tr><td><code>DISCORD_WEBHOOK_URL</code></td><td>Discord alerts</td></tr>
+                <tr><td>anything else</td><td>Use it in headers, URLs or notification settings as <code>${ANY_NAME}</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card step">
+          <h3>Run it</h3>
+          <p>Open <b>Actions → Monitor → Run workflow</b> to start the first check immediately (otherwise it starts within 5 minutes). Then run <b>Site</b> once. Your page goes live at <code>https://&lt;user&gt;.github.io/&lt;repo&gt;/</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:10px 0 40px">
+      <h2>The workflows</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Workflow</th><th>When</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>monitor.yml</code></td><td>Every 5 min · manual</td><td>Runs checks, updates <code>status-data</code>, opens and closes outage issues, sends alerts, refreshes the AI brief</td></tr>
+            <tr><td><code>site.yml</code></td><td>Push to main · hourly · on status change</td><td>Builds and deploys the page to GitHub Pages</td></tr>
+            <tr><td><code>ai-report.yml</code></td><td>Mondays · manual · <code>ai-report</code> label</td><td>Weekly report, postmortem PR, issue analysis comment</td></tr>
+            <tr><td><code>ci.yml</code></td><td>Pull requests · push</td><td>Syntax check, config validation, tests and a build smoke test</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section style="padding:10px 0 40px">
+      <h2>Make it yours</h2>
+      <div class="grid grid-2">
+        <div class="card"><h3>Custom domain</h3><p>Set <code>"site": {"cname": "status.acme.com"}</code>, add a CNAME DNS record pointing to <code>&lt;user&gt;.github.io</code>, then enter the domain under Settings → Pages.</p></div>
+        <div class="card"><h3>Branding</h3><p>Set <code>logo</code>, <code>accent</code> (any hex colour), <code>theme</code> (<code>auto</code>, <code>light</code> or <code>dark</code>), header <code>links</code> and a <code>footer</code> line.</p></div>
+        <div class="card"><h3>Write an incident</h3><p>Open an issue with the <code>incident</code> label, or add <code>incidents/2026-12-06-api.md</code> with front matter. Maintenance windows go in <code>"maintenance"</code> in the config.</p></div>
+        <div class="card"><h3>Badges for your README</h3><p><code>![status](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/&lt;user&gt;/&lt;repo&gt;/status-data/badges/status.json)</code></p></div>
+      </div>
+    </section>
+
+    <section style="padding:10px 0 80px">
+      <h2>FAQ</h2>
+      <details class="faq"><summary>Is it really free?</summary><p>Yes, for public repositories. GitHub Actions minutes and GitHub Pages cost nothing there. A private repo uses your Actions minutes (about 9,000 a month at a 5-minute schedule), and Pages on a private repo needs a paid plan.</p></details>
+      <details class="faq"><summary>Can it check more often than every 5 minutes?</summary><p>Not on Actions: 5 minutes is GitHub's minimum, and runs can be delayed at busy times. For checks every 10–60 seconds, run <code>statuslite serve</code> or the Docker image on any small server. The config is identical.</p></details>
+      <details class="faq"><summary>Will GitHub disable my scheduled workflow?</summary><p>GitHub pauses schedules in public repos after 60 days without repository activity. StatusLite pushes check data on every run, which normally counts as activity. If a schedule ever does pause, re-enable it from the Actions tab.</p></details>
+      <details class="faq"><summary>Are my URLs and secrets public?</summary><p>Monitor URLs are never written to the public data unless you set <code>"public": true</code> on a monitor. Secrets stay in GitHub's encrypted store and are only expanded in memory during the run.</p></details>
+      <details class="faq"><summary>Can strangers post incidents by opening issues?</summary><p>No. Only issues and comments written by the repo owner, members, collaborators or the Actions bot appear on the page.</p></details>
+      <details class="faq"><summary>I protected my main branch. Will the bot be blocked?</summary><p>No. Check data goes to the separate <code>status-data</code> branch, so you can require pull requests on <code>main</code>. Rulesets ready to import are in <code>.github/rulesets/</code>.</p></details>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div><a href="./">Home</a><a href="docs.html">Docs</a><a href="about.html">About</a><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></div>
+      <div>MIT licensed · Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors</div>
+    </div>
+  </footer>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

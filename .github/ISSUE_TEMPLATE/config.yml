@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://ishaanmanoor.github.io/StatusLite/docs.html
+    about: Setup guides, configuration reference and FAQ.
+  - name: Security vulnerability
+    url: https://github.com/ishaanmanoor/StatusLite/security/advisories/new
+    about: Please report security issues privately.

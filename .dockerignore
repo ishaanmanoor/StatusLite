@@ -1,0 +1,10 @@
+node_modules
+data
+dist
+.git
+.github
+website
+docs
+test
+incidents
+*.md

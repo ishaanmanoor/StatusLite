@@ -1,0 +1,51 @@
+{
+  "name": "statuslite",
+  "version": "1.0.0",
+  "description": "Plug-and-play, open-source status page. Runs free on GitHub Actions + Pages or as a single Node process. AI-written incident reports built in.",
+  "type": "module",
+  "license": "MIT",
+  "author": "ishaanmanoor",
+  "homepage": "https://ishaanmanoor.github.io/StatusLite/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ishaanmanoor/StatusLite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ishaanmanoor/StatusLite/issues"
+  },
+  "keywords": [
+    "status-page",
+    "uptime",
+    "monitoring",
+    "github-actions",
+    "statuspage",
+    "incident",
+    "ai",
+    "claude",
+    "self-hosted"
+  ],
+  "bin": {
+    "statuslite": "bin/statuslite.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "src",
+    "template",
+    "schema",
+    "statuslite.config.json"
+  ],
+  "scripts": {
+    "check": "node bin/statuslite.js check",
+    "build": "node bin/statuslite.js build",
+    "serve": "node bin/statuslite.js serve",
+    "validate": "node bin/statuslite.js validate",
+    "dev": "node bin/statuslite.js serve --port 3000",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

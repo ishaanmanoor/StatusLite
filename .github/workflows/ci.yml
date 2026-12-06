@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Syntax check
+        run: for f in bin/*.js src/*.js template/*.js; do node --check "$f"; done
+      - name: Validate config
+        run: node bin/statuslite.js validate
+      - name: Tests
+        run: npm test
+      - name: Build smoke test
+        run: |
+          node bin/statuslite.js build --data .ci-data --out .ci-dist
+          test -f .ci-dist/index.html && test -f .ci-dist/status.json && test -f .ci-dist/badges/status.svg
+
+  compat:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

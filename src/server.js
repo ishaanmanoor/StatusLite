@@ -1,0 +1,127 @@
+// Self-hosted mode: one Node process runs the checks on their own intervals,
+// serves the status page, a JSON API, badges, feeds and (optionally) AI Q&A.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { Store } from './store.js';
+import { runChecks, handleChanges, buildStatus, gatherIncidents, maybeRefreshBrief } from './engine.js';
+import { buildSite } from './build.js';
+import { publicFiles } from './outputs.js';
+import { aiAvailable, ask } from './ai.js';
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.xml': 'application/xml; charset=utf-8',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'data', out = path.join(os.tmpdir(), `statuslite-site-${process.pid}`), env = process.env } = {}) {
+  const store = new Store(dataDir, cfg.storage);
+  let incidents = await gatherIncidents(cfg, { env });
+  let status = buildStatus(cfg, store, { incidents });
+  let files = publicFiles(status, cfg.site.url);
+  const askEnabled = cfg.ai.publicAsk && aiAvailable(cfg, env);
+
+  const rebuild = () => {
+    status = buildStatus(cfg, store, { incidents });
+    files = publicFiles(status, cfg.site.url);
+    buildSite(cfg, status, { out, dataUrl: 'status.json', askEndpoint: askEnabled ? 'api/v1/ask' : '' });
+  };
+  rebuild();
+
+  let running = false;
+  const tick = async (force = false) => {
+    if (running) return;
+    running = true;
+    try {
+      const { changes, checked } = await runChecks(cfg, store, { incidents, force });
+      if (checked) {
+        await handleChanges(cfg, store, changes, { env, siteUrl: cfg.site.url });
+        status = buildStatus(cfg, store, { incidents });
+        await maybeRefreshBrief(cfg, store, status, env);
+        store.flush();
+        rebuild();
+        for (const c of changes) console.log(`[check] ${c.monitor.name}: ${c.from ?? 'new'} -> ${c.to}`);
+      }
+    } catch (e) {
+      console.error('[check] run failed:', e);
+    } finally {
+      running = false;
+    }
+  };
+  await tick(true);
+  const minInterval = Math.max(10, Math.min(...cfg.monitors.map((m) => m.interval)));
+  setInterval(() => tick(false), Math.min(minInterval, 30) * 1000).unref?.();
+  setInterval(async () => {
+    incidents = await gatherIncidents(cfg, { env });
+  }, 120000).unref?.();
+
+  // Naive per-IP limiter for the AI endpoint (it costs money).
+  const hits = new Map();
+  const limited = (ip) => {
+    const now = Date.now();
+    const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
+    recent.push(now);
+    hits.set(ip, recent);
+    return recent.length > 5;
+  };
+
+  const send = (res, code, body, type = TYPES['.json'], extra = {}) => {
+    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', ...extra });
+    res.end(body);
+  };
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    let p = decodeURIComponent(url.pathname);
+    const cors = { 'access-control-allow-origin': '*' };
+
+    if (p === '/healthz') return send(res, 200, JSON.stringify({ ok: true, monitors: cfg.monitors.length }));
+    if (p === '/api/v1/status' || p === '/status.json') return send(res, 200, files['status.json'], TYPES['.json'], cors);
+    if (p === '/api/v1/summary' || p === '/api/v1/summary.json') return send(res, 200, files['api/v1/summary.json'], TYPES['.json'], cors);
+    const hist = p.match(/^\/api\/v1\/monitors\/([\w-]+)\/history$/);
+    if (hist) {
+      if (!cfg.monitors.some((m) => m.id === hist[1])) return send(res, 404, '{"error":"unknown monitor"}');
+      return send(res, 200, JSON.stringify(store.history(hist[1])), TYPES['.json'], cors);
+    }
+    if (p === '/api/v1/ask' && req.method === 'POST') {
+      if (!askEnabled) return send(res, 404, '{"error":"AI Q&A is disabled"}');
+      if (limited(req.socket.remoteAddress)) return send(res, 429, '{"error":"Too many questions, slow down."}');
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 4000) return send(res, 413, '{"error":"too large"}');
+      }
+      try {
+        const { question } = JSON.parse(raw || '{}');
+        if (!question || typeof question !== 'string') return send(res, 400, '{"error":"question required"}');
+        const answer = await ask(cfg, status, question, env);
+        return send(res, 200, JSON.stringify({ answer }));
+      } catch (e) {
+        console.warn('[ai] ask failed:', e.message);
+        return send(res, 502, '{"error":"AI unavailable"}');
+      }
+    }
+    const key = p.replace(/^\/+/, '');
+    if (files[key]) return send(res, 200, files[key], TYPES[path.extname(key)] || 'text/plain', cors);
+
+    if (p.endsWith('/')) p += 'index.html';
+    const rootDir = path.resolve(out);
+    const file = path.resolve(rootDir, `.${path.posix.normalize(p)}`);
+    if (!file.startsWith(rootDir + path.sep)) return send(res, 403, 'forbidden', 'text/plain');
+    fs.readFile(file, (err, buf) => {
+      if (err) return send(res, 404, 'Not found', 'text/plain');
+      send(res, 200, buf, TYPES[path.extname(file)] || 'application/octet-stream');
+    });
+  });
+
+  await new Promise((r) => server.listen(port, host, r));
+  console.log(`StatusLite is serving ${cfg.monitors.length} monitors on http://localhost:${server.address().port}`);
+  return server;
+}

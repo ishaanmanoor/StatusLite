@@ -1,0 +1,45 @@
+# Runs every monitor, publishes results to the `status-data` branch,
+# opens/closes GitHub issues for outages and sends alerts.
+name: Monitor
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # GitHub's minimum; runs may be delayed a few minutes at busy times
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to the status-data branch
+  issues: write # open/close outage issues
+  actions: write # trigger a site rebuild when status changes
+
+concurrency:
+  group: statuslite-data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - name: Attach status-data branch
+        run: bash scripts/attach-data-branch.sh data
+      - name: Run checks
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Every repo secret becomes available as ${NAME} inside statuslite.config.json
+          STATUSLITE_SECRETS: ${{ toJSON(secrets) }}
+        run: node bin/statuslite.js check --data data
+      - name: Publish results
+        run: bash scripts/commit-data.sh data
+      - name: Rebuild page on status change
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref "${{ github.ref_name }}"

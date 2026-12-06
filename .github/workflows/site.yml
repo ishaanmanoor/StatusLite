@@ -1,0 +1,56 @@
+# Builds the static status page and deploys it to GitHub Pages.
+# The page also fetches live data from the status-data branch, so it stays
+# fresh between deploys.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *' # hourly refresh of feeds, badges and the baked-in snapshot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read # incident issues shown on the page
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - name: Attach status-data branch
+        run: bash scripts/attach-data-branch.sh data
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUSLITE_SECRETS: ${{ toJSON(secrets) }}
+          # Only the upstream StatusLite repo publishes the project website + /demo.
+          STATUSLITE_SHOWCASE: ${{ github.repository == 'ishaanmanoor/StatusLite' }}
+        run: node bin/statuslite.js build --data data --out dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
