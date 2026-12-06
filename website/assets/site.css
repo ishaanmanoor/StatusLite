@@ -141,3 +141,7 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
 footer.site { border-top: 1px solid var(--line); padding: 40px 0 60px; color: var(--muted); font-size: 0.9rem; }
 footer.site .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 footer.site a { text-decoration: none; margin-right: 16px; }
+
+/* keep long code blocks and tables from stretching grid/flex children */
+.steps > *, .grid > *, .flow > * { min-width: 0; }
+body { overflow-x: hidden; }
