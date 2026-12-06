@@ -33,8 +33,16 @@ jobs:
         id: check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Every repo secret becomes available as ${NAME} inside statuslite.config.json
-          STATUSLITE_SECRETS: ${{ toJSON(secrets) }}
+          # Only these named secrets are exposed to the run. Use them in the config as ${NAME}.
+          # For anything else, create one secret STATUSLITE_SECRETS holding a JSON object,
+          # e.g. {"API_TOKEN":"...","PAGERDUTY_URL":"..."}; each key becomes ${KEY}.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATUSLITE_SECRETS: ${{ secrets.STATUSLITE_SECRETS }}
         run: node bin/statuslite.js check --data data
       - name: Publish results
         run: bash scripts/commit-data.sh data

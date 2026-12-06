@@ -44,7 +44,7 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
    }
    ```
 
-4. Optional secrets: `ANTHROPIC_API_KEY` (AI), `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, or any `${NAME}` you use in the config.
+4. Optional secrets: `ANTHROPIC_API_KEY` (AI), `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, `TEAMS_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, or `STATUSLITE_SECRETS` (a JSON object of any extra `${NAME}` values).
 5. **Actions → Monitor → Run workflow**, then **Actions → Site → Run workflow**.
 
 Your page is live at `https://<you>.github.io/<repo>/`. → [Full guide](https://ishaanmanoor.github.io/StatusLite/actions.html)

@@ -1,6 +1,6 @@
 # Configuration
 
-All settings live in `statuslite.config.json`. Only `monitors` is required. Add `"$schema": "./schema/config.schema.json"` at the top to get autocomplete and validation in your editor. `${NAME}` placeholders anywhere are replaced from environment variables or GitHub secrets.
+All settings live in `statuslite.config.json`. Only `monitors` is required. Add `"$schema": "./schema/config.schema.json"` at the top to get autocomplete and validation in your editor. `${NAME}` placeholders anywhere are replaced from environment variables, the GitHub secrets wired into the workflows, or keys of the `STATUSLITE_SECRETS` JSON secret.
 
 ## site
 

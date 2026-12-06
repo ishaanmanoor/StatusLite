@@ -50,7 +50,7 @@ export function buildEnv(env = process.env) {
   if (env.STATUSLITE_SECRETS) {
     try {
       const secrets = JSON.parse(env.STATUSLITE_SECRETS);
-      for (const [k, v] of Object.entries(secrets)) if (out[k] === undefined) out[k] = v;
+      for (const [k, v] of Object.entries(secrets)) if (!out[k]) out[k] = v;
     } catch {
       /* ignore malformed blob */
     }

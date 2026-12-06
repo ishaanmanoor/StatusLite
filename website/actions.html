@@ -76,7 +76,7 @@
         </div>
         <div class="card step">
           <h3>Add secrets (optional)</h3>
-          <p>Go to <b>Settings → Secrets and variables → Actions → New repository secret</b>. Every secret is available in the config as <code>${NAME}</code>, so you never need to edit a workflow file.</p>
+          <p>Go to <b>Settings → Secrets and variables → Actions → New repository secret</b>. The secrets below are already wired into the workflows and available in the config as <code>${NAME}</code>, so you never need to edit a workflow file.</p>
           <div class="table-wrap" style="margin-top:12px">
             <table>
               <thead><tr><th>Secret</th><th>Turns on</th></tr></thead>
@@ -84,7 +84,8 @@
                 <tr><td><code>ANTHROPIC_API_KEY</code></td><td>AI status brief, weekly reports, postmortem PRs, issue analysis</td></tr>
                 <tr><td><code>SLACK_WEBHOOK_URL</code></td><td>Slack alerts (with <code>{"type":"slack","url":"${SLACK_WEBHOOK_URL}"}</code>)</td></tr>
                 <tr><td><code>DISCORD_WEBHOOK_URL</code></td><td>Discord alerts</td></tr>
-                <tr><td>anything else</td><td>Use it in headers, URLs or notification settings as <code>${ANY_NAME}</code></td></tr>
+                <tr><td><code>TEAMS_WEBHOOK_URL</code>, <code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code></td><td>Teams and Telegram alerts</td></tr>
+                <tr><td><code>STATUSLITE_SECRETS</code></td><td>Anything else, as a JSON object such as <code>{"API_TOKEN":"…"}</code>. Each key becomes <code>${API_TOKEN}</code> in the config.</td></tr>
               </tbody>
             </table>
           </div>

@@ -36,7 +36,7 @@ jobs:
       - name: Build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STATUSLITE_SECRETS: ${{ toJSON(secrets) }}
+          STATUSLITE_SECRETS: ${{ secrets.STATUSLITE_SECRETS }}
           # Only the upstream StatusLite repo publishes the project website + /demo.
           STATUSLITE_SHOWCASE: ${{ github.repository == 'ishaanmanoor/StatusLite' }}
         run: node bin/statuslite.js build --data data --out dist

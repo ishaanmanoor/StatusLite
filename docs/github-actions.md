@@ -35,14 +35,23 @@ The published page fetches `https://raw.githubusercontent.com/<owner>/<repo>/sta
 
 ## Secrets
 
-Every repository secret is passed to the run as JSON and can be used anywhere in the config as `${NAME}`:
+These repository secrets are wired up out of the box and can be used anywhere in the config as `${NAME}`:
+
+| Secret | Used for |
+|---|---|
+| `ANTHROPIC_API_KEY` | AI brief, reports, postmortems |
+| `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, `TEAMS_WEBHOOK_URL` | Chat alerts |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram alerts |
+| `STATUSLITE_SECRETS` | Anything else: a JSON object whose keys become `${KEY}` |
+
+For example, set `STATUSLITE_SECRETS` to `{"ADMIN_HEALTH_TOKEN":"abc123"}` and use it like this:
 
 ```json
 { "name": "Admin API", "url": "https://api.acme.com/admin/health",
   "headers": { "Authorization": "Bearer ${ADMIN_HEALTH_TOKEN}" } }
 ```
 
-A notification whose secret is missing is skipped quietly, so the demo config's Slack and Discord entries are harmless until you add the secrets.
+Only the secrets listed above are exposed to the workflow; StatusLite never passes your whole secret store to a job. A notification whose secret is missing is skipped quietly, so the demo config's Slack and Discord entries are harmless until you add the secrets.
 
 ## Permissions
 
