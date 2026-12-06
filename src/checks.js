@@ -75,7 +75,8 @@ async function checkHttp(m) {
     }
     const actual = getPath(body, expect.json.path);
     if ('equals' in expect.json && actual !== expect.json.equals) {
-      return { ...out, status: 'down', error: `${expect.json.path} = ${JSON.stringify(actual)}` };
+      // Don't echo the actual value: errors are published on the status page.
+      return { ...out, status: 'down', error: `JSON check failed: ${expect.json.path} did not match` };
     }
   }
 

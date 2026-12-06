@@ -10,7 +10,7 @@ That's the shortest schedule GitHub Actions allows, and runs can start late when
 On GitHub-hosted runners, only public endpoints are reachable. For internal services, either self-host StatusLite inside your network, or run `monitor.yml` on a [self-hosted runner](https://docs.github.com/actions/hosting-your-own-runners) by changing `runs-on`.
 
 ### How do I move from Upptime?
-List your sites as `monitors` (Upptime's `sites:` entries map to `name` + `url`). Your Upptime issues keep working: add the `incident` label to any you want shown.
+List your sites as `monitors` (Upptime's `sites:` entries map to `name` + `url`). Your Upptime issues keep working: add the `incident` label to any you want shown, and if they were opened by a bot account other than `github-actions[bot]`, list it in `"github": { "trustedBots": ["upptime-bot"] }`.
 
 ### Can I change a monitor's name?
 Yes. History is keyed by `id`, so set an explicit `id` before renaming and the history is kept.

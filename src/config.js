@@ -27,7 +27,7 @@ export const DEFAULTS = {
   monitors: [],
   maintenance: [],
   notifications: [],
-  github: { issues: true, label: 'incident', assignees: [] },
+  github: { issues: true, label: 'incident', assignees: [], trustedBots: [] },
   ai: {
     enabled: true,
     provider: 'anthropic',

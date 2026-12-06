@@ -29,3 +29,17 @@ test('self-hosted server serves page, API, badges and blocks traversal', async (
     target.close();
   }
 });
+
+test('server survives malformed URLs and prototype paths', async () => {
+  const { config } = normalizeConfig({ monitors: [{ name: 'X', type: 'tcp', host: '127.0.0.1', port: 1, retries: 0, timeout: 500 }], github: { issues: false } }, {});
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statuslite-srv2-'));
+  const server = await serve(config, { port: 0, host: '127.0.0.1', dataDir: path.join(dir, 'data'), out: path.join(dir, 'site'), env: {} });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.equal((await fetch(`${base}/%E0%A4%A`)).status, 400);
+    assert.equal((await fetch(`${base}/constructor`)).status, 404);
+    assert.equal((await fetch(`${base}/healthz`)).status, 200);
+  } finally {
+    server.close();
+  }
+});

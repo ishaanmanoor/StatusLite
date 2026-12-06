@@ -77,9 +77,15 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
     res.end(body);
   };
 
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    let p = decodeURIComponent(url.pathname);
+  const handler = async (req, res) => {
+    let url;
+    let p;
+    try {
+      url = new URL(req.url, 'http://localhost');
+      p = decodeURIComponent(url.pathname);
+    } catch {
+      return send(res, 400, 'Bad request', 'text/plain');
+    }
     const cors = { 'access-control-allow-origin': '*' };
 
     if (p === '/healthz') return send(res, 200, JSON.stringify({ ok: true, monitors: cfg.monitors.length }));
@@ -109,7 +115,7 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
       }
     }
     const key = p.replace(/^\/+/, '');
-    if (files[key]) return send(res, 200, files[key], TYPES[path.extname(key)] || 'text/plain', cors);
+    if (Object.hasOwn(files, key) && typeof files[key] === 'string') return send(res, 200, files[key], TYPES[path.extname(key)] || 'text/plain', cors);
 
     if (p.endsWith('/')) p += 'index.html';
     const rootDir = path.resolve(out);
@@ -118,6 +124,14 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
     fs.readFile(file, (err, buf) => {
       if (err) return send(res, 404, 'Not found', 'text/plain');
       send(res, 200, buf, TYPES[path.extname(file)] || 'application/octet-stream');
+    });
+  };
+
+  const server = http.createServer((req, res) => {
+    handler(req, res).catch((e) => {
+      console.error('[http]', e);
+      if (!res.headersSent) send(res, 500, '{"error":"internal error"}');
+      else res.end();
     });
   });
 

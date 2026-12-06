@@ -118,7 +118,8 @@
       "properties": {
         "issues": { "type": "boolean", "default": true, "description": "Open an issue on outage, close on recovery, and show maintainer incident issues." },
         "label": { "type": "string", "default": "incident" },
-        "assignees": { "type": "array", "items": { "type": "string" } }
+        "assignees": { "type": "array", "items": { "type": "string" } },
+        "trustedBots": { "type": "array", "items": { "type": "string" }, "description": "Extra bot logins (e.g. upptime-bot) whose incident issues may be published." }
       }
     },
     "ai": {

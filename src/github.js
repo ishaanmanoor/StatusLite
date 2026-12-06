@@ -58,7 +58,8 @@ export async function closeOutageIssue(ctx, number, monitor, downtimeMs) {
 
 /**
  * Incident issues to show on the page. Only issues and comments written by repo
- * owners/members/collaborators (or the Actions bot) are published, so a random
+ * owners/members/collaborators (or the GitHub Actions bot, plus any `github.trustedBots`)
+ * are published, so a random
  * visitor can't post to your status page.
  */
 export async function fetchIncidentIssues(ctx, cfg) {
@@ -68,7 +69,8 @@ export async function fetchIncidentIssues(ctx, cfg) {
     'GET',
     `/issues?state=all&labels=${encodeURIComponent(cfg.github.label)}&since=${since}&per_page=30`,
   );
-  const trusted = (x) => TRUSTED.has(x.author_association) || x.user?.type === 'Bot';
+  const bots = new Set(['github-actions[bot]', ...(cfg.github.trustedBots || [])]);
+  const trusted = (x) => TRUSTED.has(x.author_association) || bots.has(x.user?.login);
   const out = [];
   for (const it of issues.filter((i) => !i.pull_request && trusted(i)).slice(0, 20)) {
     let updates = [];
