@@ -73,6 +73,12 @@ See [Notifications](notifications.md).
 | `baseUrl` | | `openai-compatible` endpoint, e.g. `http://localhost:11434/v1` |
 | `apiKeyEnv` | | `openai-compatible`: name of the env var that holds the key |
 
+## mcp
+
+| Key | Default | Description |
+|---|---|---|
+| `enabled` | `true` | Self-hosted: expose the read-only MCP endpoint at `POST /mcp`. See [AI agents (MCP)](mcp.md) |
+
 ## storage
 
 | Key | Default | Description |

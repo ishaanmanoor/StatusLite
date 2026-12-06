@@ -25,6 +25,7 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
 - **Incidents four ways**: automatic outage issues, maintainer GitHub issues (comments become updates), Markdown files, and scheduled maintenance.
 - **Alerts**: Slack, Discord, Teams, Telegram, ntfy and webhooks.
 - **AI**: status brief, weekly report, postmortem PRs, issue analysis, and Q&A. Claude by default; any OpenAI-compatible local model works too.
+- **Any AI agent can connect over MCP**: Claude, Cursor, VS Code, Codex, Gemini CLI and others can query your page through a built-in, read-only Model Context Protocol server.
 - **Private by default**: monitor URLs never reach public data, and only trusted authors can post incidents.
 
 ## Quick start: GitHub Actions (5 minutes, free)
@@ -62,6 +63,20 @@ git clone https://github.com/ishaanmanoor/StatusLite && cd StatusLite
 npm install && npm run dev   # http://localhost:3000
 ```
 
+## Connect your AI agent (MCP)
+
+```bash
+# Claude Code: any StatusLite page, including GitHub Pages
+claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/
+```
+
+```json
+{ "mcpServers": { "statuslite": { "command": "npx",
+  "args": ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://your-status-page/"] } } }
+```
+
+Self-hosted pages also expose a remote endpoint at `POST /mcp`. Tools: `get_status`, `list_services`, `get_service`, `list_incidents`, `get_incident`. → [MCP docs](docs/mcp.md)
+
 ## How it works (GitHub mode)
 
 ```
@@ -82,6 +97,7 @@ Data is kept on a separate `status-data` branch, squashed to one commit per run,
 
 ```
 statuslite init | validate | check | build | serve
+statuslite mcp [--url <page> | --repo <owner/name> | --data <dir>] [--http --port 8787]
 statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 ```
 
@@ -94,7 +110,8 @@ statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 | [Self-hosting & Docker](docs/self-hosting.md) | [Incidents & maintenance](docs/incidents.md) |
 | [AI features](docs/ai.md) | [Notifications](docs/notifications.md) |
 | [API, feeds & badges](docs/api.md) | [Rulesets & branch protection](docs/rulesets.md) |
-| [Comparison](docs/comparison.md) | [FAQ](docs/faq.md) |
+| [AI agents (MCP)](docs/mcp.md) | [Comparison](docs/comparison.md) |
+| [FAQ](docs/faq.md) | |
 
 ## Inspiration
 

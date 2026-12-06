@@ -11,6 +11,7 @@ StatusLite builds on ideas from several excellent open-source projects. It's an 
 | Check types | HTTP, TCP, DNS, TLS expiry | HTTP-focused | Many | Many, rich conditions | Several | Several |
 | Incidents | Auto + GitHub issues + Markdown + maintenance | GitHub issues | Manual posts | — | Yes | Yes |
 | AI reports | Brief, weekly, postmortems, Q&A | — | — | — | — | — |
+| MCP server for AI agents | Built in (stdio + HTTP) | — | — | — | — | — |
 | Runtime deps | 0 in core (Anthropic SDK for AI) | Several | Many | Go binary | Many | Many |
 
 Based on each project's public documentation at the time of writing. Corrections are welcome by PR.

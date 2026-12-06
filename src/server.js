@@ -9,6 +9,7 @@ import { runChecks, handleChanges, buildStatus, gatherIncidents, maybeRefreshBri
 import { buildSite } from './build.js';
 import { publicFiles } from './outputs.js';
 import { aiAvailable, ask } from './ai.js';
+import { createMcpServer } from './mcp.js';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -27,11 +28,13 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
   let status = buildStatus(cfg, store, { incidents });
   let files = publicFiles(status, cfg.site.url);
   const askEnabled = cfg.ai.publicAsk && aiAvailable(cfg, env);
+  const mcpEnabled = cfg.mcp.enabled !== false;
+  let mcp = null;
 
   const rebuild = () => {
     status = buildStatus(cfg, store, { incidents });
     files = publicFiles(status, cfg.site.url);
-    buildSite(cfg, status, { out, dataUrl: 'status.json', askEndpoint: askEnabled ? 'api/v1/ask' : '' });
+    buildSite(cfg, status, { out, dataUrl: 'status.json', askEndpoint: askEnabled ? 'api/v1/ask' : '', mcpEndpoint: mcpEnabled ? 'mcp' : '' });
   };
   rebuild();
 
@@ -72,6 +75,16 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
     return recent.length > 5;
   };
 
+  mcp = createMcpServer({
+    getStatus: async () => status,
+    ask: askEnabled
+      ? async (st, question, ctx) => {
+          if (limited(ctx.ip)) return 'Too many questions from this client; try again in a minute.';
+          return ask(cfg, st, question, env);
+        }
+      : undefined,
+  });
+
   const send = (res, code, body, type = TYPES['.json'], extra = {}) => {
     res.writeHead(code, { 'content-type': type, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', ...extra });
     res.end(body);
@@ -88,6 +101,30 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
     }
     const cors = { 'access-control-allow-origin': '*' };
 
+    if (p === '/mcp' && mcpEnabled) {
+      const mcpCors = {
+        ...cors,
+        'access-control-allow-methods': 'POST, OPTIONS',
+        'access-control-allow-headers': 'content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id',
+        'access-control-expose-headers': 'mcp-session-id',
+      };
+      if (req.method === 'OPTIONS') return send(res, 204, '', 'text/plain', mcpCors);
+      if (req.method !== 'POST') return send(res, 405, '{"error":"Use POST (Streamable HTTP, JSON responses)"}', TYPES['.json'], { ...mcpCors, allow: 'POST, OPTIONS' });
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 1_000_000) return send(res, 413, '{"error":"too large"}', TYPES['.json'], mcpCors);
+      }
+      let payload;
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        return send(res, 400, JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }), TYPES['.json'], mcpCors);
+      }
+      const reply = await mcp.handle(payload, { ip: req.socket.remoteAddress });
+      if (!reply) return send(res, 202, '', 'text/plain', mcpCors);
+      return send(res, 200, JSON.stringify(reply), TYPES['.json'], mcpCors);
+    }
     if (p === '/healthz') return send(res, 200, JSON.stringify({ ok: true, monitors: cfg.monitors.length }));
     if (p === '/api/v1/status' || p === '/status.json') return send(res, 200, files['status.json'], TYPES['.json'], cors);
     if (p === '/api/v1/summary' || p === '/api/v1/summary.json') return send(res, 200, files['api/v1/summary.json'], TYPES['.json'], cors);

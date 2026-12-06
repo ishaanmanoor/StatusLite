@@ -1,6 +1,6 @@
 {
   "name": "statuslite",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plug-and-play, open-source status page. Runs free on GitHub Actions + Pages or as a single Node process. AI-written incident reports built in.",
   "type": "module",
   "license": "MIT",
