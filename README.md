@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="template/favicon.svg" width="64" height="64" alt="" />
+<img src="templates/favicon.svg" width="64" height="64" alt="" />
 
 # StatusLite
 

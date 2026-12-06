@@ -15,8 +15,11 @@
         "url": { "type": "string", "description": "Public URL of the status page (used in alerts and feeds)." },
         "logo": { "type": "string", "description": "Logo image URL; replaces the title in the header." },
         "favicon": { "type": "string" },
+        "template": { "type": "string", "default": "default", "description": "Built-in template (default, minimal, compact, terminal) or a folder with your own index.html (see statuslite eject)." },
+        "css": { "type": "string", "description": "Path to an extra stylesheet loaded after the template's CSS." },
+        "head": { "type": "string", "description": "Extra HTML added to <head> (analytics, fonts, meta tags)." },
         "theme": { "enum": ["auto", "light", "dark"], "default": "auto" },
-        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{3,8}$", "default": "#3ddc97" },
+        "accent": { "type": "string", "pattern": "^(#[0-9a-fA-F]{3,8})?$", "default": "", "description": "Link and chart colour. Empty uses the template default." },
         "links": {
           "type": "array",
           "items": { "type": "object", "required": ["label", "url"], "properties": { "label": { "type": "string" }, "url": { "type": "string" } } }

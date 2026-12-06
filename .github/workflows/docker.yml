@@ -4,7 +4,7 @@ name: Docker image
 on:
   push:
     branches: [main]
-    paths: [Dockerfile, package.json, package-lock.json, 'bin/**', 'src/**', 'template/**', 'schema/**', 'examples/**']
+    paths: [Dockerfile, package.json, package-lock.json, 'bin/**', 'src/**', 'templates/**', 'schema/**', 'examples/**']
     tags: ['v*']
   workflow_dispatch:
 

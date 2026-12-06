@@ -20,7 +20,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Syntax check
-        run: for f in bin/*.js src/*.js template/*.js; do node --check "$f"; done
+        run: for f in bin/*.js src/*.js templates/*.js; do node --check "$f"; done
       - name: Validate config
         run: node bin/statuslite.js validate
       - name: Tests
