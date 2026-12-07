@@ -6,12 +6,15 @@
   <title>Run StatusLite on GitHub Actions: plug-and-play setup</title>
   <meta name="description" content="Step-by-step: a free status page powered by GitHub Actions and GitHub Pages in about five minutes." />
   <link rel="icon" href="favicon.svg" />
-  <link rel="stylesheet" href="assets/site.css?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css?v=4" />
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12161f"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#3ddc97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>StatusLite</a>
+      <a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a>
       <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
       <nav class="nav-links" aria-label="Main"></nav>
     </div>
@@ -19,7 +22,7 @@
 
   <main class="wrap">
     <section class="page-head">
-      <span class="eyebrow">≈ 5 minutes · $0 · no servers</span>
+      <span class="eyebrow">About five minutes to set up, free for public repositories</span>
       <h1>Your status page, powered by GitHub Actions.</h1>
       <p>GitHub runs the checks, stores the history and hosts the page. You only edit one JSON file. This guide covers every click.</p>
       <div class="cta" style="justify-content:flex-start;margin-top:24px">
@@ -30,13 +33,13 @@
 
     <h2>How it works</h2>
     <div class="flow">
-      <div class="card"><h3>⏱ Monitor workflow</h3><p>Runs every 5 minutes and checks each service with HTTP, TCP or DNS.</p></div>
+      <div class="card"><h3>1. Monitor workflow</h3><p>Runs every 5 minutes and checks each service with HTTP, TCP or DNS.</p></div>
       <div class="arrow">→</div>
-      <div class="card"><h3>🌿 status-data branch</h3><p>Results, 90-day history, badges and feeds are saved as JSON. Your <code>main</code> branch stays clean.</p></div>
+      <div class="card"><h3>2. status-data branch</h3><p>Results, 90-day history, badges and feeds are saved as JSON. Your <code>main</code> branch stays clean.</p></div>
       <div class="arrow">→</div>
-      <div class="card"><h3>🚀 Site workflow</h3><p>Builds the page and deploys it to GitHub Pages hourly and whenever a status changes.</p></div>
+      <div class="card"><h3>3. Site workflow</h3><p>Builds the page and deploys it to GitHub Pages hourly and whenever a status changes.</p></div>
       <div class="arrow">→</div>
-      <div class="card"><h3>👀 Visitors</h3><p>The page pulls the newest data from the branch, so it stays fresh between deploys.</p></div>
+      <div class="card"><h3>4. Visitors</h3><p>The page pulls the newest data from the branch, so it stays fresh between deploys.</p></div>
     </div>
     <p class="muted">When a service goes down, StatusLite opens a GitHub issue labelled <code>incident</code> and sends your alerts. When the service recovers, it closes the issue with the downtime duration. Comments you add to that issue show up on the page as incident updates.</p>
 
@@ -128,11 +131,14 @@
   </main>
 
   <footer class="site">
-    <div class="wrap">
-      <div><a href="./">Home</a><a href="templates.html">Templates</a><a href="docs.html">Docs</a><a href="about.html">About</a><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></div>
-      <div>MIT licensed · Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors</div>
+    <div class="wrap footer-top">
+      <div class="footer-brand"><a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a><p>An open-source status page and uptime monitor. Free on GitHub, or one small Node process.</p></div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="demo/">Live demo</a></li><li><a href="templates.html">Templates</a></li><li><a href="actions.html">Get started</a></li></ul></div>
+      <div class="footer-col"><h4>Docs</h4><ul><li><a href="docs.html#configuration">Configuration</a></li><li><a href="docs.html#templates">Customise the page</a></li><li><a href="docs.html#mcp">AI agents (MCP)</a></li></ul></div>
+      <div class="footer-col"><h4>Project</h4><ul><li><a href="about.html">About</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite/issues">Issues</a></li></ul></div>
     </div>
+    <div class="wrap footer-bottom"><span>MIT licensed. Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors.</span><a class="live" href="demo/">Demo monitoring live</a></div>
   </footer>
-  <script src="assets/site.js?v=5" defer></script>
+  <script src="assets/site.js?v=6" defer></script>
 </body>
 </html>

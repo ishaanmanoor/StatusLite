@@ -6,12 +6,15 @@
   <title>About StatusLite</title>
   <meta name="description" content="Why StatusLite exists, the principles behind it, and how to contribute." />
   <link rel="icon" href="favicon.svg" />
-  <link rel="stylesheet" href="assets/site.css?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css?v=4" />
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12161f"/><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#3ddc97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>StatusLite</a>
+      <a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a>
       <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
       <nav class="nav-links" aria-label="Main"></nav>
     </div>
@@ -19,14 +22,14 @@
 
   <main class="wrap">
     <section class="page-head">
-      <span class="eyebrow">About the project</span>
+      <span class="eyebrow">MIT licensed and open to contributions</span>
       <h1>Status pages should be boring infrastructure.</h1>
       <p>Free, owned by you, and impossible to forget to set up. StatusLite exists because a status page shouldn't cost a monthly fee, need its own server, or take an afternoon to configure.</p>
     </section>
 
     <section style="padding:10px 0 40px">
       <div class="grid grid-3">
-        <div class="card"><div class="icon">◇</div><h3>Lightweight by design</h3><p>The core has zero runtime dependencies and plain JSON storage. The page loads about 10 KB of JavaScript with no frameworks, web fonts or trackers.</p></div>
+        <div class="card"><div class="icon">◇</div><h3>Lightweight by design</h3><p>The core has zero runtime dependencies and plain JSON storage. The page loads one unminified 24 KB script with no frameworks or trackers. The default template uses the Geist font; drop one line to use system fonts instead.</p></div>
         <div class="card"><div class="icon">⌘</div><h3>Config as code</h3><p>One JSON file, with a schema for editor autocomplete. Every change is reviewed in a pull request, and history lives in git.</p></div>
         <div class="card"><div class="icon">⇆</div><h3>Runs anywhere</h3><p>GitHub Actions for $0, or one Node process or container on any VPS, Raspberry Pi or Kubernetes cluster. The config is the same either way.</p></div>
         <div class="card"><div class="icon">✦</div><h3>AI as a writer, not a guesser</h3><p>AI writes the summaries and postmortems people skip. The prompts forbid inventing causes, and drafts arrive as PRs for a human to approve.</p></div>
@@ -58,11 +61,14 @@
   </main>
 
   <footer class="site">
-    <div class="wrap">
-      <div><a href="./">Home</a><a href="templates.html">Templates</a><a href="docs.html">Docs</a><a href="about.html">About</a><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></div>
-      <div>MIT licensed · Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors</div>
+    <div class="wrap footer-top">
+      <div class="footer-brand"><a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a><p>An open-source status page and uptime monitor. Free on GitHub, or one small Node process.</p></div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="demo/">Live demo</a></li><li><a href="templates.html">Templates</a></li><li><a href="actions.html">Get started</a></li></ul></div>
+      <div class="footer-col"><h4>Docs</h4><ul><li><a href="docs.html#configuration">Configuration</a></li><li><a href="docs.html#templates">Customise the page</a></li><li><a href="docs.html#mcp">AI agents (MCP)</a></li></ul></div>
+      <div class="footer-col"><h4>Project</h4><ul><li><a href="about.html">About</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite/issues">Issues</a></li></ul></div>
     </div>
+    <div class="wrap footer-bottom"><span>MIT licensed. Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors.</span><a class="live" href="demo/">Demo monitoring live</a></div>
   </footer>
-  <script src="assets/site.js?v=5" defer></script>
+  <script src="assets/site.js?v=6" defer></script>
 </body>
 </html>

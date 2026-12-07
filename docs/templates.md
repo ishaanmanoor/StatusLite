@@ -1,6 +1,6 @@
 # Status page templates
 
-StatusLite includes four complete page templates. Select one in `statuslite.config.json`:
+StatusLite includes five complete page templates. Select one in `statuslite.config.json`:
 
 ```json
 {
@@ -11,7 +11,15 @@ StatusLite includes four complete page templates. Select one in `statuslite.conf
 }
 ```
 
-Available built-in templates are `default`, `minimal`, `compact` and `terminal`. The default page has a status banner and service history; minimal uses a single serif column without charts; compact puts service history in a dense table; terminal uses a dark, monospace layout.
+| Template | What it looks like |
+|---|---|
+| `default` | Geist type on white, a status banner with 90-day uptime, open incidents and median response time, rounded cards with 90-day bars, an incident timeline and a filterable history table. Used when you set nothing. |
+| `classic` | A plain page with a solid status banner and system fonts. |
+| `minimal` | A single serif column of text, no charts. |
+| `compact` | One dense row per service with every uptime window, for pages with many services. |
+| `terminal` | Dark and monospace, for developer tools. |
+
+Every template has a light and dark mode. `site.theme` picks the starting mode (`light` by default, or `dark` or `auto` to follow the visitor's system), and visitors can switch with the moon button.
 
 ## Preview and list templates
 
@@ -40,7 +48,8 @@ The copied folder contains `index.html`, `style.css`, `app.js` and `favicon.svg`
 
 ```js
 document.addEventListener('statuslite:render', (event) => {
-  console.log('Latest status:', event.detail.status);
+  // event.detail is the full status document (the same shape as status.json)
+  console.log('Overall:', event.detail.overall, 'services:', event.detail.monitors.length);
 });
 ```
 
@@ -65,3 +74,15 @@ For small changes that do not need a full custom template, use `site.css` and `s
 Set `site.template` to a folder containing your `index.html`. The folder can also contain `style.css`, `app.js`, `favicon.svg` and any other static assets referenced by the page. The builder supplies missing shared assets. Keep the `{{TITLE}}`, `{{DESCRIPTION}}`, `{{THEME}}`, `{{ACCENT}}`, `{{FAVICON}}`, `{{HEAD}}` and `{{BOOT}}` placeholders where the page needs generated values. `{{BOOT}}` contains the initial status snapshot and site settings.
 
 The default app script looks for the IDs documented in `templates/app.js`. Templates can omit sections: the app skips IDs not present in the HTML. For a fully custom page, include the shared `app.js` or write your own JavaScript and listen for the `statuslite:render` event.
+
+## Change the default design
+
+The default template loads the Geist and Geist Mono fonts from Google Fonts. To use system fonts instead, eject it and delete the three `fonts.googleapis.com` / `fonts.gstatic.com` lines from `index.html`; the CSS falls back to the system font stack.
+
+Its colours are CSS variables at the top of `style.css` (`--ink`, `--ok`, `--warn`, `--down`, `--maint`, `--line`, `--soft`), with a matching set under `[data-mode='dark']`. Override any of them from `site.css` without ejecting:
+
+```css
+:root { --ink: #111827; --ok: #059669; --radius: 10px; }
+```
+
+The default template uses a few extra elements from `app.js`: `#stat-uptime`, `#stat-active` and `#stat-latency` for the numbers under the banner, `#active` with `data-layout="timeline"` for incident cards with a timeline, and `#history-rows` with `data-history-filter` buttons for the history table. Any template can use them.
