@@ -151,3 +151,18 @@ test('engine: end to end check -> status -> site', async () => {
 test('badge renders valid svg', () => {
   assert.match(badge('api', 'up', 'up'), /^<svg[^>]+width="\d+"/);
 });
+
+test('days start at midnight in the configured time zone', async () => {
+  const { day, addDays } = await import('../src/store.js');
+  const t = Date.parse('2026-12-07T01:24:00Z'); // 7:24 PM on Dec 6 in Chicago
+  assert.equal(day(t), '2026-12-07');
+  assert.equal(day(t, 'America/Chicago'), '2026-12-06');
+  assert.equal(addDays('2026-03-08', -1), '2026-03-07');
+  const s = new Store(tmp(), { timezone: 'America/Chicago' });
+  s.record('x', { status: 'up', ms: 50 }, t);
+  const bars = dailyBars(s.history('x'), 3, t, 'America/Chicago');
+  assert.deepEqual(bars.map((b) => b.date), ['2026-12-04', '2026-12-05', '2026-12-06']);
+  assert.equal(bars[2].status, 'up');
+  const { errors } = normalizeConfig({ timezone: 'Mars/Base', monitors: [{ name: 'a', url: 'https://a.example' }] }, {});
+  assert.ok(errors.some((e) => e.startsWith('timezone:')));
+});

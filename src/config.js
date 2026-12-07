@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { validTimeZone } from './store.js';
 
 /** Templates shipped in templates/<name>/. */
 export const BUILTIN_TEMPLATES = ['default', 'classic', 'minimal', 'compact', 'terminal'];
 
 export const DEFAULTS = {
+  timezone: 'UTC',
   site: {
     title: 'Status',
     description: 'Live status and incident history.',
@@ -89,6 +91,7 @@ export function slugify(s) {
 export function normalizeConfig(raw, env = buildEnv()) {
   const errors = [];
   const cfg = {
+    timezone: raw.timezone || DEFAULTS.timezone,
     site: { ...DEFAULTS.site, ...(raw.site || {}) },
     defaults: { ...DEFAULTS.defaults, ...(raw.defaults || {}) },
     maintenance: Array.isArray(raw.maintenance) ? raw.maintenance : [],
@@ -125,6 +128,11 @@ export function normalizeConfig(raw, env = buildEnv()) {
   });
 
   if (!cfg.monitors.length) errors.push('monitors: add at least one monitor');
+  if (!validTimeZone(cfg.timezone)) {
+    errors.push(`timezone: "${cfg.timezone}" is not a time zone name (use one such as UTC, Europe/London or America/New_York)`);
+    cfg.timezone = 'UTC';
+  }
+  cfg.storage.timezone = cfg.timezone;
   if (!['auto', 'light', 'dark'].includes(cfg.site.theme)) errors.push('site.theme: use auto, light or dark');
   if (cfg.site.accent && !/^#[0-9a-f]{3,8}$/i.test(cfg.site.accent)) errors.push('site.accent: use a hex colour such as #2557c4, or leave it empty for the template default');
   const tpl = cfg.site.template || 'default';

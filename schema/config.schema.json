@@ -6,6 +6,7 @@
   "required": ["monitors"],
   "properties": {
     "$schema": { "type": "string" },
+    "timezone": { "type": "string", "default": "UTC", "description": "IANA time zone name, such as America/New_York. Each day on the 90-day bars runs from midnight to midnight in this zone." },
     "site": {
       "type": "object",
       "description": "How the status page looks.",
