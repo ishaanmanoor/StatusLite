@@ -13,3 +13,33 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     } catch { /* clipboard blocked */ }
   });
 });
+
+const summary = document.querySelector('#demo-summary');
+const serviceList = document.querySelector('#demo-services');
+if (summary && serviceList) {
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const overallLabels = {
+    operational: 'All systems operational', degraded: 'Some systems are degraded',
+    partial_outage: 'Partial outage', major_outage: 'Major outage', maintenance: 'Scheduled maintenance',
+  };
+  const statusLabels = { up: 'Operational', degraded: 'Degraded', down: 'Outage', maintenance: 'Maintenance', nodata: 'No data' };
+  const percent = (value) => value == null ? '—' : `${Number(value).toFixed(2)}%`;
+  const renderStatus = (data) => {
+    const overall = data.overall || 'operational';
+    const tone = overall === 'operational' ? 'up' : overall === 'degraded' || overall === 'maintenance' ? 'degraded' : 'down';
+    summary.innerHTML = `<span class="status-dot status-${tone}"></span><span>${esc(overallLabels[overall] || 'Status unavailable')}</span>`;
+    serviceList.innerHTML = (data.monitors || []).map((service) => {
+      const status = service.status || 'nodata';
+      return `<tr><td>${esc(service.name)}</td><td><span class="service-status ${esc(status)}">${esc(statusLabels[status] || status)}</span></td><td>${percent(service.uptime?.['90d'])}</td><td>${service.latencyMs == null ? '—' : `${esc(service.latencyMs)} ms`}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">No services are configured.</td></tr>';
+    const updated = document.querySelector('#demo-updated');
+    if (updated && data.generatedAt) updated.textContent = `Updated ${new Date(data.generatedAt).toLocaleString()}. Live data from the StatusLite demo.`;
+  };
+  fetch('demo/status.json', { cache: 'no-store' }).then((response) => {
+    if (!response.ok) throw new Error(`Status request failed (${response.status})`);
+    return response.json();
+  }).then(renderStatus).catch(() => {
+    summary.innerHTML = '<span class="status-dot"></span><span>Live status is temporarily unavailable.</span>';
+    serviceList.innerHTML = '<tr><td colspan="4">Open the live demo to check current service data.</td></tr>';
+  });
+}
