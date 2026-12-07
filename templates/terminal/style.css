@@ -31,6 +31,13 @@ p { margin: 0; }
 .brand::before { content: '~/'; color: var(--muted); font-weight: 400; }
 .brand img { height: 20px; vertical-align: middle; }
 .prompt nav a { margin-left: 14px; }
+@media (max-width: 640px) {
+  .prompt { align-items: flex-start; }
+  .prompt nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
+  .prompt nav a { margin-left: 0; }
+  .mon-head { flex-wrap: wrap; }
+  .stats { flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; }
+}
 
 [data-s='up'] { --c: var(--up); --tag: 'ok'; }
 [data-s='degraded'] { --c: var(--degraded); --tag: 'slow'; }

@@ -58,6 +58,12 @@ h2 { font-size: 1.1rem; font-weight: 600; margin: 44px 0 8px; }
 .u90 { color: var(--muted); }
 .pill { color: var(--c, var(--muted)); }
 .mon-error { margin: 0; font-size: 0.85rem; color: var(--c); }
+@media (max-width: 640px) {
+  main { padding-top: 36px; }
+  .mon-head { align-items: flex-start; flex-wrap: wrap; gap: 2px 12px; }
+  .mon-name { flex: 1 1 140px; min-width: 0; }
+  .stats { flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; }
+}
 
 /* incidents */
 #active:empty { display: none; }

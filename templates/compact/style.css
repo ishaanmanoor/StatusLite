@@ -118,6 +118,10 @@ main { padding: 16px 0 32px; display: grid; gap: 20px; }
 .spark-foot { display: flex; justify-content: space-between; }
 @media (max-width: 720px) {
   :root { --cols: minmax(0, 1fr) 60px 80px; }
+  .top-in { align-items: flex-start; padding-block: 6px; }
+  .top-nav { flex: 1 1 100%; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+  #links { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  #links a, .menu summary { padding-inline: 5px; }
   .cols span:nth-child(2), .cols span:nth-child(3), .cols span:nth-child(4), .cols span:nth-child(5), .lat, .u24, .u7, .u30 { display: none; }
 }
 
