@@ -4,33 +4,32 @@ document.querySelector('.nav-toggle')?.addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-expanded', String(nav.classList.toggle('open')));
 });
 
-// Keep the project navigation identical across every website page.
-const websiteLinks = [
-  { label: 'Get started', href: 'actions.html', page: 'actions.html' },
-  { label: 'Templates', href: 'templates.html', page: 'templates.html' },
-  { label: 'Docs', href: 'docs.html', page: 'docs.html' },
-  { label: 'Live demo', href: 'demo/', page: 'demo' },
-  { label: 'About', href: 'about.html', page: 'about.html' },
-  { label: 'GitHub', href: 'https://github.com/ishaanmanoor/StatusLite', external: true },
-];
 const mainNav = document.querySelector('.nav-links[aria-label="Main"]');
 if (mainNav) {
-  const currentPath = location.pathname.replace(/\/+$/, '') || '/';
-  mainNav.replaceChildren(...websiteLinks.map((item) => {
-    const link = document.createElement('a');
-    link.href = item.href;
-    link.textContent = item.label;
-    if (item.external) {
-      link.className = 'btn btn-sm';
-      link.rel = 'noopener';
-    } else {
-      const itemPath = new URL(item.href, location.href).pathname.replace(/\/+$/, '') || '/';
-      if (currentPath === itemPath || (item.page === 'demo' && currentPath.startsWith(`${itemPath}/`))) {
-        link.setAttribute('aria-current', 'page');
-      }
-    }
-    return link;
-  }));
+  fetch('assets/navigation.json?v=1')
+    .then((response) => {
+      if (!response.ok) throw new Error(`Navigation request failed (${response.status})`);
+      return response.json();
+    })
+    .then((websiteLinks) => {
+      const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+      mainNav.replaceChildren(...websiteLinks.map((item) => {
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.textContent = item.label;
+        if (item.external) {
+          link.className = 'btn btn-sm';
+          link.rel = 'noopener';
+        } else {
+          const itemPath = new URL(item.href, location.href).pathname.replace(/\/+$/, '') || '/';
+          if (currentPath === itemPath || (item.page === 'demo' && currentPath.startsWith(`${itemPath}/`))) {
+            link.setAttribute('aria-current', 'page');
+          }
+        }
+        return link;
+      }));
+    })
+    .catch((error) => console.error('Could not load website navigation:', error));
 }
 const logo = document.querySelector('.logo');
 if (logo) {

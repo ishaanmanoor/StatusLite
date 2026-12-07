@@ -1,0 +1,8 @@
+[
+  { "label": "Get started", "href": "actions.html", "page": "actions.html" },
+  { "label": "Templates", "href": "templates.html", "page": "templates.html" },
+  { "label": "Docs", "href": "docs.html", "page": "docs.html" },
+  { "label": "Live demo", "href": "demo/", "page": "demo" },
+  { "label": "About", "href": "about.html", "page": "about.html" },
+  { "label": "GitHub", "href": "https://github.com/ishaanmanoor/StatusLite", "external": true }
+]

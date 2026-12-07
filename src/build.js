@@ -59,6 +59,13 @@ function copyDir(src, dest, keep = () => true) {
   }
 }
 
+function projectNavigation(siteUrl) {
+  const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'website', 'assets', 'navigation.json'), 'utf8'));
+  const demoUrl = siteUrl || 'https://ishaanmanoor.github.io/StatusLite/demo/';
+  const websiteRoot = new URL('../', demoUrl);
+  return items.map((item) => ({ label: item.label, url: new URL(item.href, websiteRoot).href }));
+}
+
 export function resolveDataUrl(cfg, env = process.env) {
   const v = cfg.site.dataUrl;
   if (v && v !== 'auto') return v === 'none' ? '' : v;
@@ -119,8 +126,9 @@ function writePage(cfg, status, dir, opts) {
 
 export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
+  const pageCfg = showcase ? { ...cfg, site: { ...cfg.site, links: projectNavigation(cfg.site.url) } } : cfg;
   const pageDir = showcase ? path.join(out, 'demo') : out;
-  writePage(cfg, status, pageDir, { dataUrl, askEndpoint, mcpEndpoint });
+  writePage(pageCfg, status, pageDir, { dataUrl, askEndpoint, mcpEndpoint });
 
   if (showcase) {
     copyDir(path.join(ROOT, 'website'), out);
@@ -129,7 +137,7 @@ export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl
     fs.copyFileSync(path.join(TEMPLATES_DIR, 'favicon.svg'), path.join(out, 'favicon.svg'));
     // A live preview of every built-in template, for the website's template gallery.
     for (const name of BUILTIN_TEMPLATES) {
-      const previewCfg = { ...cfg, site: { ...cfg.site, template: name, css: '', head: '' } };
+      const previewCfg = { ...pageCfg, site: { ...pageCfg.site, template: name, css: '', head: '' } };
       writePage(previewCfg, status, path.join(out, 'preview', name), { dataUrl });
     }
   }
