@@ -4,7 +4,29 @@ import path from 'node:path';
 const CODE = { up: 1, degraded: 2, down: 0, maintenance: 3 };
 const NAME = ['down', 'up', 'degraded', 'maintenance'];
 
-export const day = (t) => new Date(t).toISOString().slice(0, 10);
+const formatters = new Map();
+
+/** The calendar date (YYYY-MM-DD) of time `t` in time zone `tz`. Days start at local midnight. */
+export const day = (t, tz = 'UTC') => {
+  if (!tz || tz === 'UTC') return new Date(t).toISOString().slice(0, 10);
+  let f = formatters.get(tz);
+  if (!f) formatters.set(tz, (f = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })));
+  const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
+
+/** Move a YYYY-MM-DD date by whole calendar days (safe across daylight-saving changes). */
+export const addDays = (key, n) => new Date(Date.parse(`${key}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
+/** True when `tz` is a time zone name this runtime understands, such as Europe/Berlin. */
+export const validTimeZone = (tz) => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /**
  * File-backed store. Everything is plain JSON so it can live on a git branch
@@ -14,8 +36,9 @@ export const day = (t) => new Date(t).toISOString().slice(0, 10);
  *   <dir>/history/<id>.json   recent checks + daily rollups
  */
 export class Store {
-  constructor(dir, { keepChecks = 500, keepDays = 90 } = {}) {
+  constructor(dir, { keepChecks = 500, keepDays = 90, timezone = 'UTC' } = {}) {
     this.dir = dir;
+    this.timezone = timezone;
     this.keepChecks = keepChecks;
     this.keepDays = keepDays;
     fs.mkdirSync(path.join(dir, 'history'), { recursive: true });
@@ -58,7 +81,7 @@ export class Store {
     h.checks.push(entry);
     if (h.checks.length > this.keepChecks) h.checks.splice(0, h.checks.length - this.keepChecks);
 
-    const d = (h.days[day(t)] ||= { n: 0, up: 0, deg: 0, down: 0, mnt: 0, ms: 0, msn: 0 });
+    const d = (h.days[day(t, this.timezone)] ||= { n: 0, up: 0, deg: 0, down: 0, mnt: 0, ms: 0, msn: 0 });
     d.n++;
     if (result.status === 'up') d.up++;
     else if (result.status === 'degraded') d.deg++;
@@ -68,7 +91,7 @@ export class Store {
       d.ms += result.ms;
       d.msn++;
     }
-    const cutoff = day(t - this.keepDays * 86400000);
+    const cutoff = addDays(day(t, this.timezone), -this.keepDays);
     for (const k of Object.keys(h.days)) if (k < cutoff) delete h.days[k];
     return entry;
   }
@@ -82,8 +105,8 @@ export class Store {
 export const statusName = (s) => NAME[s] ?? 'down';
 
 /** Uptime % over the last `days` days (degraded counts as up, maintenance excluded). */
-export function uptime(h, days, now = Date.now()) {
-  const from = day(now - (days - 1) * 86400000);
+export function uptime(h, days, now = Date.now(), tz = 'UTC') {
+  const from = addDays(day(now, tz), -(days - 1));
   let n = 0;
   let ok = 0;
   for (const [k, d] of Object.entries(h.days || {})) {
@@ -95,10 +118,11 @@ export function uptime(h, days, now = Date.now()) {
 }
 
 /** Per-day bars for the last `days` days, oldest first. */
-export function dailyBars(h, days = 90, now = Date.now()) {
+export function dailyBars(h, days = 90, now = Date.now(), tz = 'UTC') {
   const out = [];
+  const today = day(now, tz);
   for (let i = days - 1; i >= 0; i--) {
-    const k = day(now - i * 86400000);
+    const k = addDays(today, -i);
     const d = h.days?.[k];
     if (!d || !d.n) {
       out.push({ date: k, uptime: null, status: 'nodata' });

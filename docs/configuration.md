@@ -2,6 +2,10 @@
 
 All settings live in `statuslite.config.json`. Only `monitors` is required. Add `"$schema": "./schema/config.schema.json"` at the top to get autocomplete and validation in your editor. `${NAME}` placeholders anywhere are replaced from environment variables, the GitHub secrets wired into the workflows, or keys of the `STATUSLITE_SECRETS` JSON secret.
 
+## timezone
+
+`"timezone": "America/New_York"` sets where each day starts and ends on the 90-day bars and in the daily uptime numbers. Use any [IANA time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). The default is `"UTC"`. Visitors see times of checks and incidents in their own time zone either way; this only decides which day a check counts towards.
+
 ## site
 
 | Key | Default | Description |

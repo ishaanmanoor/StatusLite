@@ -1,5 +1,6 @@
 {
   "$schema": "./schema/config.schema.json",
+  "timezone": "America/Chicago",
   "site": {
     "title": "StatusLite Demo",
     "description": "A live StatusLite page watching a few public internet services. Fork it to make your own.",

@@ -140,12 +140,12 @@ export function buildStatus(cfg, store, { incidents = [], now = Date.now() } = {
       error: st.status && st.status !== 'up' ? st.error : null,
       sslDaysLeft: st.sslDaysLeft ?? null,
       uptime: {
-        '24h': uptime(h, 1, now),
-        '7d': uptime(h, 7, now),
-        '30d': uptime(h, 30, now),
-        '90d': uptime(h, 90, now),
+        '24h': uptime(h, 1, now, cfg.timezone),
+        '7d': uptime(h, 7, now, cfg.timezone),
+        '30d': uptime(h, 30, now, cfg.timezone),
+        '90d': uptime(h, 90, now, cfg.timezone),
       },
-      days: dailyBars(h, 90, now),
+      days: dailyBars(h, 90, now, cfg.timezone),
       recent: h.checks.slice(-60).map((c) => ({ t: c.t, ms: c.ms ?? null, s: c.s })),
     };
   });
@@ -174,6 +174,7 @@ export function buildStatus(cfg, store, { incidents = [], now = Date.now() } = {
   return {
     version: 1,
     generatedAt: new Date(now).toISOString(),
+    timezone: cfg.timezone || 'UTC',
     site: {
       title: cfg.site.title,
       description: cfg.site.description,
