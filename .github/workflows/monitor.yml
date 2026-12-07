@@ -4,7 +4,8 @@ name: Monitor
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # GitHub's minimum; runs may be delayed a few minutes at busy times
+    # Every 5 minutes, GitHub's minimum. Scheduled runs can start a few minutes late at busy times.
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:

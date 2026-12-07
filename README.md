@@ -20,7 +20,7 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
 
 - **Zero servers**: GitHub Actions runs the checks and GitHub Pages hosts the page, for $0 on public repos.
 - **Or one container**: `statuslite serve` gives you checks every 10 s or more, live API and AI Q&A.
-- **Lightweight**: zero runtime dependencies in the core, plain JSON storage, and about 10 KB of page JavaScript.
+- **Lightweight**: zero runtime dependencies in the core, plain JSON storage, and one small page script with no framework.
 - **HTTP, TCP, DNS** checks with status ranges, keyword and JSON assertions, latency thresholds, TLS-expiry warnings and retries.
 - **Incidents four ways**: automatic outage issues, maintainer GitHub issues (comments become updates), Markdown files, and scheduled maintenance.
 - **Alerts**: Slack, Discord, Teams, Telegram, ntfy and webhooks.

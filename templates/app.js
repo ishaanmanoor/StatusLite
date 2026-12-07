@@ -6,12 +6,19 @@
  *
  *   #overall-title #overall-sub #updated     overall status + last update
  *   #brief #brief-text #brief-time           AI summary (hidden when off)
- *   #active                                  open incidents and maintenance
+ *   #stat-uptime #stat-active #stat-latency  summary numbers (avg 90-day uptime,
+ *                                            open incidents, median response time)
+ *   #active                                  open incidents and maintenance; add
+ *                                            data-layout="timeline" for a card with
+ *                                            a timeline of updates
+ *   #active-section                          hidden while nothing is open
  *   #groups                                  services, grouped
  *   #history                                 resolved incidents by day
+ *   #history-rows [data-history-filter]      incident history as table rows (tbody)
+ *                                            with optional filter buttons
  *   #report #report-body                     weekly report (hidden when off)
  *   #ask #ask-form #ask-q #ask-a             AI Q&A (self-hosted only)
- *   #incident-dialog #dlg-body               incident / "connect" dialog
+ *   #incident-dialog #dlg-body               dialogs: #incident/<id>, #subscribe, #connect
  *   #links #footer-text #brand #theme #tip   header, footer, theme toggle, tooltip
  *
  * <html data-overall="operational|degraded|partial_outage|major_outage|maintenance">
@@ -64,7 +71,7 @@
     const m = Math.max(1, Math.round((Date.parse(b || new Date().toISOString()) - Date.parse(a)) / 60000));
     if (m < 60) return `${m} min`;
     const h = Math.floor(m / 60);
-    return h < 48 ? `${h} h ${m % 60} min` : `${Math.round(h / 24)} days`;
+    return h < 48 ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.round(h / 24)} days`;
   }
   const pct = (v) => (v == null ? '–' : `${v.toFixed(v === 100 ? 0 : 2)}%`);
   const sevState = (i) => (i.severity === 'maintenance' ? 'maintenance' : CLOSED.includes(i.status) ? 'up' : i.severity === 'minor' ? 'degraded' : 'down');
@@ -91,6 +98,11 @@
       el.dateTime = data.generatedAt;
       el.title = fmtDate(data.generatedAt);
     });
+    const uptimes = data.monitors.map((m) => m.uptime?.['90d']).filter((v) => v != null);
+    set('#stat-uptime', (el) => (el.textContent = uptimes.length ? pct(uptimes.reduce((a, b) => a + b, 0) / uptimes.length) : '–'));
+    set('#stat-active', (el) => (el.textContent = String(data.incidents.filter((i) => !CLOSED.includes(i.status)).length)));
+    const lat = data.monitors.map((m) => m.latencyMs).filter((v) => v != null).sort((a, b) => a - b);
+    set('#stat-latency', (el) => (el.textContent = lat.length ? `${lat[Math.floor((lat.length - 1) / 2)]} ms` : '–'));
     const brief = data.ai;
     set('#brief', (el) => (el.hidden = !brief?.text));
     if (brief?.text) {
@@ -100,10 +112,35 @@
   }
 
   /* ---------- open incidents ---------- */
+  function timelineCard(i) {
+    const state = sevState(i);
+    const when = i.severity === 'maintenance' ? `${fmtDate(i.start)} to ${fmtDate(i.end)}` : `${duration(i.start)} ongoing`;
+    const entries = [...(i.updates || [])]
+      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+      .map((u) => ({ title: 'Update', at: u.at, html: u.html }));
+    entries.push({ title: i.severity === 'maintenance' ? 'Scheduled' : 'Reported', at: i.start, html: '' });
+    return `<article class="card incident" data-sev="${esc(i.severity)}" data-s="${state}">
+      <div class="incident-head">
+        <div><h3><a href="#incident/${encodeURIComponent(i.id)}">${esc(i.title)}</a></h3>
+          <p class="meta">${i.affectedNames?.length ? `${esc(i.affectedNames.join(', '))}. ` : ''}<span class="mono">${esc(when)}</span></p></div>
+        <span class="pill" data-s="${state}">${esc(STATUS_TEXT[i.status] || i.status)}</span>
+      </div>
+      ${i.html ? `<div class="incident-body prose">${i.html}</div>` : ''}
+      <ol class="timeline">${entries
+        .map((e) => `<li><span class="node" aria-hidden="true"></span><div><h4>${esc(e.title)}</h4><time class="mono" datetime="${esc(e.at)}" title="${esc(fmtDate(e.at))}">${esc(fmtDate(e.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</time></div><div class="prose">${e.html || ''}</div></li>`)
+        .join('')}</ol>
+    </article>`;
+  }
+
   function renderActive() {
+    const open = data.incidents.filter((i) => !CLOSED.includes(i.status));
+    set('#active-section', (el) => (el.hidden = !open.length));
     set('#active', (el) => {
-      el.innerHTML = data.incidents
-        .filter((i) => !CLOSED.includes(i.status))
+      if (el.dataset.layout === 'timeline') {
+        el.innerHTML = open.map(timelineCard).join('');
+        return;
+      }
+      el.innerHTML = open
         .map((i) => {
           const when = i.severity === 'maintenance' ? `${fmtDate(i.start)} to ${fmtDate(i.end)}` : `Started ${ago(i.start)}, ${duration(i.start)} so far`;
           return `<article class="incident" data-sev="${esc(i.severity)}" data-s="${sevState(i)}">
@@ -151,7 +188,7 @@
       ${m.description ? `<p class="mon-desc">${esc(m.description)}</p>` : ''}
       ${m.status !== 'up' && m.error ? `<p class="mon-error">${esc(m.error)}</p>` : ''}
       <div class="bars" aria-label="Daily status for the last 90 days">${bars}</div>
-      <div class="bars-foot"><span class="from">90 days ago</span><span class="mid">${pct(m.uptime['30d'])} over the last 30 days</span><span class="to">Today</span></div>
+      <div class="bars-foot"><span class="from">90 days ago</span><span class="mid">${pct(m.uptime['90d'])} uptime</span><span class="to">Today</span></div>
       <button class="mon-toggle" type="button" aria-expanded="false">Show response time</button>
       <div class="mon-extra">${sparkline(m.recent)}
         <p class="meta">Uptime: ${pct(m.uptime['24h'])} in 24 hours, ${pct(m.uptime['7d'])} in 7 days, ${pct(m.uptime['30d'])} in 30 days.${m.sslDaysLeft != null ? ` TLS certificate valid for ${m.sslDaysLeft} more days.` : ''}</p>
@@ -206,6 +243,32 @@
     });
   }
 
+  let historyFilter = 'all';
+  function renderHistoryTable() {
+    set('#history-rows', (el) => {
+      const all = [...data.incidents].sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+      const sevLabel = (i) => (i.severity === 'maintenance' ? 'Maintenance' : i.severity === 'minor' ? 'Degraded' : 'Outage');
+      const sevData = (i) => (i.severity === 'maintenance' ? 'maintenance' : i.severity === 'minor' ? 'degraded' : 'down');
+      const list = all.filter((i) => historyFilter === 'all' || sevData(i) === historyFilter);
+      el.innerHTML = list.length
+        ? list.map((i) => `<tr>
+            <td><a class="inc-title" href="#incident/${encodeURIComponent(i.id)}">${esc(i.title)}</a><div class="inc-sub">${esc(STATUS_TEXT[i.status] || i.status)}</div></td>
+            <td class="hide-sm">${esc((i.affectedNames || []).join(', ') || '–')}</td>
+            <td><span class="pill" data-s="${sevData(i)}">${sevLabel(i)}</span></td>
+            <td class="hide-sm mono muted">${esc(fmtDate(i.start, { month: 'short', day: 'numeric' }))}</td>
+            <td class="num mono">${CLOSED.includes(i.status) && i.end ? duration(i.start, i.end) : 'Ongoing'}</td>
+          </tr>`).join('')
+        : `<tr class="empty-row"><td colspan="5">${all.length ? 'No incidents match this filter.' : 'No incidents in the last 90 days.'}</td></tr>`;
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-history-filter]');
+    if (!tab) return;
+    historyFilter = tab.dataset.historyFilter;
+    document.querySelectorAll('[data-history-filter]').forEach((b) => b.setAttribute('aria-selected', String(b === tab)));
+    renderHistoryTable();
+  });
+
   function renderReport() {
     const r = data.report;
     set('#report', (el) => (el.hidden = !r?.html));
@@ -253,14 +316,30 @@
       <p class="meta">Agents can read overall status, services, uptime, latency and incidents. <a href="https://ishaanmanoor.github.io/StatusLite/docs.html#mcp" rel="noopener">MCP setup guide</a></p>`);
   }
 
+  function openSubscribe() {
+    const badge = new URL('badges/status.svg', location.href).href;
+    showDialog(`
+      <h2 id="dlg-title">Subscribe to updates</h2>
+      <p>Follow incidents in a feed reader, pull the data into your own tools, or add a live badge to a README.</p>
+      <ul class="sub-list">
+        <li><a href="feed.xml">Atom feed <span>feed.xml</span></a></li>
+        <li><a href="rss.xml">RSS feed <span>rss.xml</span></a></li>
+        <li><a href="status.json">JSON API <span>status.json</span></a></li>
+        <li><a href="#connect">Connect an AI agent <span>MCP</span></a></li>
+      </ul>
+      <h3>Status badge</h3>
+      <div class="code-block"><pre><code>${esc(`![status](${badge})`)}</code></pre><button class="copy-btn" type="button" data-copy="${esc(`![status](${badge})`)}">Copy</button></div>`);
+  }
+
   function route() {
     if (location.hash === '#connect') return openConnect();
+    if (location.hash === '#subscribe') return openSubscribe();
     const m = location.hash.match(/^#incident\/(.+)$/);
     if (m) openIncident(decodeURIComponent(m[1]));
   }
   set('#incident-dialog', (dlg) =>
     dlg.addEventListener('close', () => {
-      if (location.hash.startsWith('#incident/') || location.hash === '#connect') history.replaceState(null, '', location.pathname + location.search);
+      if (location.hash.startsWith('#incident/') || location.hash === '#connect' || location.hash === '#subscribe') history.replaceState(null, '', location.pathname + location.search);
     }),
   );
 
@@ -342,6 +421,7 @@
     renderActive();
     renderGroups();
     renderHistory();
+    renderHistoryTable();
     renderReport();
     document.dispatchEvent(new CustomEvent('statuslite:render', { detail: data }));
   }

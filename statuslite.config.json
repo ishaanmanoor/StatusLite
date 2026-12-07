@@ -4,7 +4,7 @@
     "title": "StatusLite Demo",
     "description": "A live StatusLite page watching a few public internet services. Fork it to make your own.",
     "url": "https://ishaanmanoor.github.io/StatusLite/demo/",
-    "theme": "auto",
+    "theme": "light",
     "template": "default",
     "links": [
       { "label": "Docs", "url": "https://ishaanmanoor.github.io/StatusLite/docs.html" },

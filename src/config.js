@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** Templates shipped in templates/<name>/. */
-export const BUILTIN_TEMPLATES = ['default', 'minimal', 'compact', 'terminal'];
+export const BUILTIN_TEMPLATES = ['default', 'classic', 'minimal', 'compact', 'terminal'];
 
 export const DEFAULTS = {
   site: {
@@ -14,7 +14,7 @@ export const DEFAULTS = {
     template: 'default',
     css: '',
     head: '',
-    theme: 'auto',
+    theme: 'light',
     accent: '',
     links: [],
     cname: '',

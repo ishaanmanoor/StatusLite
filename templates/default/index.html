@@ -1,10 +1,14 @@
 <!doctype html>
 <!--
   StatusLite template: default
+
   Placeholders (written in double braces) filled in at build time:
     TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
-  Keep the <script id="sl-boot"> tag and app.js; everything else is yours to change.
-  The element ids app.js fills in are listed at the top of app.js.
+
+  Everything in this file is yours to change: copy it into your repo with
+  `statuslite eject default --out my-page` and set "site": { "template": "my-page" }.
+  Keep the <script id="sl-boot"> tag and app.js. app.js fills in the elements
+  with the ids listed at the top of app.js and leaves anything else alone.
 -->
 <html lang="en" data-theme="{{THEME}}">
 <head>
@@ -18,6 +22,9 @@
   <link rel="icon" href="{{FAVICON}}" />
   <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
   <link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <style>:root { --accent-user: {{ACCENT}}; }</style>
   <script>
@@ -31,64 +38,90 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <div class="wrap top-in">
-      <a class="brand" href="./" id="brand"><span id="brand-name">{{TITLE}}</span></a>
-      <nav class="top-nav" aria-label="Page">
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./" id="brand"><span class="mark" aria-hidden="true"><span></span></span><span id="brand-name">{{TITLE}}</span></a>
+      <nav class="nav" aria-label="Page">
         <span id="links"></span>
-        <details class="menu">
-          <summary>Subscribe</summary>
-          <div class="menu-panel">
-            <a href="feed.xml">Atom feed</a>
-            <a href="rss.xml">RSS feed</a>
-            <a href="status.json">JSON API</a>
-            <a href="badges/status.svg">Status badge</a>
-            <a href="#connect">Connect an AI agent</a>
-          </div>
-        </details>
-        <button class="theme-btn" id="theme" type="button" aria-label="Switch between light and dark">
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
         </button>
+        <a class="btn primary" href="#subscribe">Subscribe</a>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <section class="banner" id="hero" aria-live="polite">
-      <h1 id="overall-title">Loading status</h1>
-      <p id="overall-sub">Fetching the latest checks.</p>
+  <div class="container">
+    <section class="status-banner" id="hero" aria-labelledby="overall-title" aria-live="polite">
+      <div class="status-main">
+        <span class="status-icon" aria-hidden="true"><span class="pulse"></span></span>
+        <div class="status-text">
+          <h1 id="overall-title">Loading status</h1>
+          <p id="overall-sub">Fetching the latest checks.</p>
+        </div>
+        <span class="checked">Last checked <time id="updated" class="mono">just now</time></span>
+      </div>
+      <dl class="stats">
+        <div class="stat"><dt>90-day uptime</dt><dd class="mono" id="stat-uptime">–</dd></div>
+        <div class="stat"><dt>Active incidents</dt><dd class="mono" id="stat-active">–</dd></div>
+        <div class="stat"><dt>Median response time</dt><dd class="mono" id="stat-latency">–</dd></div>
+      </dl>
     </section>
+  </div>
 
-    <section id="brief" class="summary" hidden>
+  <main class="container" id="main">
+    <section id="brief" class="card summary" hidden>
       <p id="brief-text"></p>
       <p class="meta">Written automatically from the check data. <span id="brief-time"></span></p>
     </section>
 
-    <section id="active" aria-label="Open incidents and maintenance"></section>
+    <section id="active-section" aria-labelledby="active-h">
+      <div class="section-head"><div><h2 id="active-h">Active incidents</h2></div></div>
+      <div id="active" data-layout="timeline"></div>
+    </section>
 
-    <section aria-labelledby="services-h">
+    <section id="systems" aria-labelledby="sys-h">
       <div class="section-head">
-        <h2 id="services-h">Services</h2>
-        <p class="legend" aria-hidden="true"><span data-s="up">Operational</span><span data-s="degraded">Degraded</span><span data-s="down">Outage</span><span data-s="maintenance">Maintenance</span></p>
+        <div><h2 id="sys-h">System status</h2><p>Uptime over the past <span class="days-label">90</span> days</p></div>
+        <div class="legend" aria-hidden="true">
+          <span data-s="up"><i class="dot"></i>Operational</span>
+          <span data-s="degraded"><i class="dot"></i>Degraded</span>
+          <span data-s="down"><i class="dot"></i>Outage</span>
+          <span data-s="maintenance"><i class="dot"></i>Maintenance</span>
+        </div>
       </div>
       <div id="groups"></div>
     </section>
 
-    <section id="ask" class="ask" hidden aria-labelledby="ask-h">
+    <section id="ask" class="card ask" hidden aria-labelledby="ask-h">
       <h2 id="ask-h">Ask about the status</h2>
       <form id="ask-form">
         <input id="ask-q" name="q" maxlength="300" placeholder="Was the API slow this week?" autocomplete="off" required />
-        <button type="submit">Ask</button>
+        <button class="btn primary" type="submit">Ask</button>
       </form>
       <p id="ask-a" class="ask-answer" aria-live="polite"></p>
     </section>
 
-    <section aria-labelledby="history-h">
-      <div class="section-head"><h2 id="history-h">Past incidents</h2></div>
-      <div id="history"></div>
+    <section id="incidents" aria-labelledby="inc-h">
+      <div class="section-head">
+        <div><h2 id="inc-h">Incident history</h2><p>Incidents and maintenance from the past 90 days.</p></div>
+        <div class="tabs" role="tablist" aria-label="Filter incidents">
+          <button type="button" role="tab" aria-selected="true" data-history-filter="all">All</button>
+          <button type="button" role="tab" aria-selected="false" data-history-filter="down">Outages</button>
+          <button type="button" role="tab" aria-selected="false" data-history-filter="degraded">Degraded</button>
+          <button type="button" role="tab" aria-selected="false" data-history-filter="maintenance">Maintenance</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th scope="col">Incident</th><th scope="col" class="hide-sm">Affected</th><th scope="col">Severity</th><th scope="col" class="hide-sm">Date</th><th scope="col" class="num">Duration</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
     </section>
 
-    <section id="report" hidden aria-labelledby="report-h">
+    <section id="report" class="card report" hidden aria-labelledby="report-h">
       <details>
         <summary><h2 id="report-h">Weekly reliability report</h2></summary>
         <div id="report-body" class="prose"></div>
@@ -96,17 +129,28 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="./"><span class="mark" aria-hidden="true"><span></span></span>{{TITLE}}</a>
+        <p>{{DESCRIPTION}}</p>
+      </div>
+      <div class="footer-col"><h4>Status</h4><ul><li><a href="#systems">Systems</a></li><li><a href="#incidents">Incidents</a></li></ul></div>
+      <div class="footer-col"><h4>Subscribe</h4><ul><li><a href="feed.xml">Atom feed</a></li><li><a href="rss.xml">RSS feed</a></li><li><a href="status.json">JSON API</a></li><li><a href="badges/status.svg">Status badge</a></li></ul></div>
+      <div class="footer-col"><h4>Integrations</h4><ul><li><a href="#connect">Connect an AI agent</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite">Powered by StatusLite</a></li></ul></div>
+    </div>
+    <div class="container footer-bottom">
+      <span id="footer-text"></span>
+      <span class="live"><span class="dot"></span>Monitoring live. All times are in your local time zone.</span>
+    </div>
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
   <dialog id="incident-dialog" aria-labelledby="dlg-title">
     <form method="dialog"><button class="close" aria-label="Close">×</button></form>
     <div id="dlg-body"></div>
   </dialog>
-
-  <div id="tip" class="tip" role="tooltip" hidden></div>
-
-  <footer class="wrap footer">
-    <span id="footer-text"></span>
-    <span>Updated <time id="updated">just now</time>. Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a>.</span>
-  </footer>
 
   <script id="sl-boot" type="application/json">{{BOOT}}</script>
   <script src="app.js" defer></script>

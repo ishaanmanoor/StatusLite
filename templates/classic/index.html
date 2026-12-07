@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  StatusLite template: classic
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
+  Keep the <script id="sl-boot"> tag and app.js; everything else is yours to change.
+  The element ids app.js fills in are listed at the top of app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}" />
+  <meta property="og:title" content="{{TITLE}}" />
+  <meta property="og:description" content="{{DESCRIPTION}}" />
+  <meta name="generator" content="StatusLite" />
+  <link rel="icon" href="{{FAVICON}}" />
+  <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+  <link rel="stylesheet" href="style.css" />
+  <style>:root { --accent-user: {{ACCENT}}; }</style>
+  <script>
+    (function () {
+      var t = localStorage.getItem('sl-theme') || document.documentElement.dataset.theme;
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.mode = t;
+    })();
+  </script>
+  {{HEAD}}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" id="brand"><span id="brand-name">{{TITLE}}</span></a>
+      <nav class="top-nav" aria-label="Page">
+        <span id="links"></span>
+        <details class="menu">
+          <summary>Subscribe</summary>
+          <div class="menu-panel">
+            <a href="feed.xml">Atom feed</a>
+            <a href="rss.xml">RSS feed</a>
+            <a href="status.json">JSON API</a>
+            <a href="badges/status.svg">Status badge</a>
+            <a href="#connect">Connect an AI agent</a>
+          </div>
+        </details>
+        <button class="theme-btn" id="theme" type="button" aria-label="Switch between light and dark">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="banner" id="hero" aria-live="polite">
+      <h1 id="overall-title">Loading status</h1>
+      <p id="overall-sub">Fetching the latest checks.</p>
+    </section>
+
+    <section id="brief" class="summary" hidden>
+      <p id="brief-text"></p>
+      <p class="meta">Written automatically from the check data. <span id="brief-time"></span></p>
+    </section>
+
+    <section id="active" aria-label="Open incidents and maintenance"></section>
+
+    <section aria-labelledby="services-h">
+      <div class="section-head">
+        <h2 id="services-h">Services</h2>
+        <p class="legend" aria-hidden="true"><span data-s="up">Operational</span><span data-s="degraded">Degraded</span><span data-s="down">Outage</span><span data-s="maintenance">Maintenance</span></p>
+      </div>
+      <div id="groups"></div>
+    </section>
+
+    <section id="ask" class="ask" hidden aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask about the status</h2>
+      <form id="ask-form">
+        <input id="ask-q" name="q" maxlength="300" placeholder="Was the API slow this week?" autocomplete="off" required />
+        <button type="submit">Ask</button>
+      </form>
+      <p id="ask-a" class="ask-answer" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="history-h">
+      <div class="section-head"><h2 id="history-h">Past incidents</h2></div>
+      <div id="history"></div>
+    </section>
+
+    <section id="report" hidden aria-labelledby="report-h">
+      <details>
+        <summary><h2 id="report-h">Weekly reliability report</h2></summary>
+        <div id="report-body" class="prose"></div>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="incident-dialog" aria-labelledby="dlg-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+
+  <footer class="wrap footer">
+    <span id="footer-text"></span>
+    <span>Updated <time id="updated">just now</time>. Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a>.</span>
+  </footer>
+
+  <script id="sl-boot" type="application/json">{{BOOT}}</script>
+  <script src="app.js" defer></script>
+</body>
+</html>
