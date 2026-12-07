@@ -21,6 +21,8 @@ Commands
   validate                Check the config for mistakes
   check                   Run every monitor once and update the data folder
   build                   Build the static status page
+  templates               List the built-in status page templates
+  eject [name]            Copy a built-in template into ./my-status-page
   serve                   Run checks on a schedule and serve the page + API (+ /mcp)
   mcp                     MCP server for AI agents (stdio by default)
   ai brief                Regenerate the AI status brief
@@ -31,7 +33,7 @@ Commands
 Options
   --config <file>         Config file (default: statuslite.config.json)
   --data <dir>            Data folder (default: data)
-  --out <dir>             Build output (default: dist)
+  --out <dir>             Build output (default: dist); eject destination (default: my-status-page)
   --port <n>              Port for serve (default: 3000, or $PORT)
   --write                 (ai postmortem) save to incidents/<id>-postmortem.md
   --url <page>            (mcp) any StatusLite page or status.json URL
@@ -114,6 +116,33 @@ async function main() {
       const showcase = args.showcase === true || env.STATUSLITE_SHOWCASE === 'true';
       const { out } = buildSite(cfg, status, { out: args.out || 'dist', showcase, dataUrl: resolveDataUrl(cfg, env) });
       return console.log(`Built ${out}/ (${status.monitors.length} monitors, overall ${status.overall})`);
+    }
+    case 'templates': {
+      const { BUILTIN_TEMPLATES } = await import('../src/config.js');
+      for (const name of BUILTIN_TEMPLATES) console.log(name);
+      return;
+    }
+    case 'eject': {
+      const { BUILTIN_TEMPLATES } = await import('../src/config.js');
+      const cfg = load(args);
+      const name = sub || cfg.site.template || 'default';
+      if (!BUILTIN_TEMPLATES.includes(name)) {
+        console.error(`Unknown built-in template "${name}". Choose: ${BUILTIN_TEMPLATES.join(', ')}`);
+        process.exit(1);
+      }
+      const target = path.resolve(args.out || 'my-status-page');
+      if (fs.existsSync(target)) {
+        console.error(`Destination already exists: ${target}`);
+        process.exit(1);
+      }
+      const templateDir = path.join(ROOT, 'templates', name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.cpSync(templateDir, target, { recursive: true, errorOnExist: true, force: false });
+      fs.copyFileSync(path.join(ROOT, 'templates', 'app.js'), path.join(target, 'app.js'));
+      fs.copyFileSync(path.join(ROOT, 'templates', 'favicon.svg'), path.join(target, 'favicon.svg'));
+      console.log(`Copied ${name} template to ${path.relative(process.cwd(), target) || '.'}.`);
+      console.log(`Set site.template in your config to "${path.relative(process.cwd(), target).replaceAll('\\', '/') || '.'}" to use it.`);
+      return;
     }
     case 'serve': {
       const cfg = load(args);

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="template/favicon.svg" width="64" height="64" alt="" />
+<img src="templates/favicon.svg" width="64" height="64" alt="" />
 
 # StatusLite
 
@@ -97,6 +97,8 @@ Data is kept on a separate `status-data` branch, squashed to one commit per run,
 
 ```
 statuslite init | validate | check | build | serve
+statuslite templates
+statuslite eject [default|minimal|compact|terminal] [--out <folder>]
 statuslite mcp [--url <page> | --repo <owner/name> | --data <dir>] [--http --port 8787]
 statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 ```
@@ -106,6 +108,7 @@ statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 | | |
 |---|---|
 | [Getting started](docs/getting-started.md) | [Configuration](docs/configuration.md) |
+| [Status page templates](docs/templates.md) | [Template gallery](https://ishaanmanoor.github.io/StatusLite/templates.html) |
 | [GitHub Actions](docs/github-actions.md) | [Monitors & checks](docs/monitors.md) |
 | [Self-hosting & Docker](docs/self-hosting.md) | [Incidents & maintenance](docs/incidents.md) |
 | [AI features](docs/ai.md) | [Notifications](docs/notifications.md) |

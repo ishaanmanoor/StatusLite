@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+  StatusLite template: terminal
+  Monospace, dark only. Suits developer tools and APIs.
+  Placeholders (written in double braces): TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
+-->
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}" />
+  <meta name="generator" content="StatusLite" />
+  <link rel="icon" href="{{FAVICON}}" />
+  <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+  <link rel="stylesheet" href="style.css" />
+  <style>:root { --accent-user: {{ACCENT}}; }</style>
+  {{HEAD}}
+</head>
+<body>
+  <main id="main">
+    <header class="prompt">
+      <a class="brand" href="./" id="brand">{{TITLE}}</a>
+      <nav aria-label="Page"><span id="links"></span><a href="feed.xml">feed</a><a href="status.json">json</a><a href="#connect">mcp</a></nav>
+    </header>
+
+    <section class="banner" id="hero" aria-live="polite">
+      <p class="cmd" aria-hidden="true">status --summary</p>
+      <h1 id="overall-title">Loading status</h1>
+      <p id="overall-sub">Fetching the latest checks.</p>
+    </section>
+
+    <section id="brief" hidden>
+      <p class="cmd" aria-hidden="true">status --explain</p>
+      <p id="brief-text"></p>
+    </section>
+
+    <section id="active" aria-label="Open incidents and maintenance"></section>
+
+    <section aria-labelledby="services-h">
+      <p class="cmd" aria-hidden="true">status --services</p>
+      <h2 id="services-h" class="visually-hidden">Services</h2>
+      <div id="groups"></div>
+    </section>
+
+    <section id="ask" hidden aria-labelledby="ask-h">
+      <p class="cmd" aria-hidden="true">status --ask</p>
+      <h2 id="ask-h" class="visually-hidden">Ask about the status</h2>
+      <form id="ask-form"><input id="ask-q" name="q" maxlength="300" placeholder="was the api slow this week?" autocomplete="off" required /><button type="submit">enter</button></form>
+      <p id="ask-a" class="ask-answer" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="history-h">
+      <p class="cmd" aria-hidden="true">status --incidents --days 90</p>
+      <h2 id="history-h" class="visually-hidden">Past incidents</h2>
+      <div id="history"></div>
+    </section>
+
+    <section id="report" hidden aria-labelledby="report-h">
+      <details><summary><span class="cmd" id="report-h">status --weekly-report</span></summary><div id="report-body" class="prose"></div></details>
+    </section>
+
+    <footer>
+      <p># updated <time id="updated">just now</time> <span id="footer-text"></span></p>
+      <p># powered by <a href="https://github.com/ishaanmanoor/StatusLite">statuslite</a></p>
+    </footer>
+  </main>
+
+  <dialog id="incident-dialog" aria-labelledby="dlg-title">
+    <form method="dialog"><button class="close" aria-label="Close">[x]</button></form>
+    <div id="dlg-body"></div>
+  </dialog>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+
+  <script id="sl-boot" type="application/json">{{BOOT}}</script>
+  <script src="app.js" defer></script>
+</body>
+</html>

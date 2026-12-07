@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY bin ./bin
 COPY src ./src
-COPY template ./template
+COPY templates ./templates
 COPY schema ./schema
 COPY examples ./examples
 RUN mkdir /config && chown node:node /config

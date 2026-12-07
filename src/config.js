@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Templates shipped in templates/<name>/. */
+export const BUILTIN_TEMPLATES = ['default', 'minimal', 'compact', 'terminal'];
+
 export const DEFAULTS = {
   site: {
     title: 'Status',
@@ -8,8 +11,11 @@ export const DEFAULTS = {
     url: '',
     logo: '',
     favicon: '',
+    template: 'default',
+    css: '',
+    head: '',
     theme: 'auto',
-    accent: '#3ddc97',
+    accent: '',
     links: [],
     cname: '',
     footer: '',
@@ -120,6 +126,13 @@ export function normalizeConfig(raw, env = buildEnv()) {
 
   if (!cfg.monitors.length) errors.push('monitors: add at least one monitor');
   if (!['auto', 'light', 'dark'].includes(cfg.site.theme)) errors.push('site.theme: use auto, light or dark');
+  if (cfg.site.accent && !/^#[0-9a-f]{3,8}$/i.test(cfg.site.accent)) errors.push('site.accent: use a hex colour such as #2557c4, or leave it empty for the template default');
+  const tpl = cfg.site.template || 'default';
+  if (!BUILTIN_TEMPLATES.includes(tpl) && !fs.existsSync(path.join(path.resolve(tpl), 'index.html'))) {
+    errors.push(`site.template: "${tpl}" is not one of ${BUILTIN_TEMPLATES.join(', ')} and is not a folder with an index.html (run "statuslite eject" to create one)`);
+  }
+  if (cfg.site.css && !fs.existsSync(path.resolve(cfg.site.css))) errors.push(`site.css: file not found: ${cfg.site.css}`);
+  if (typeof cfg.site.head !== 'string') errors.push('site.head: must be a string of HTML');
   if (!['anthropic', 'openai-compatible'].includes(cfg.ai.provider)) {
     errors.push('ai.provider: use "anthropic" or "openai-compatible"');
   }

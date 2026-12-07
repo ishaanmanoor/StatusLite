@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  StatusLite template: minimal
+  A single column of text: no charts, no theme switch (follows the visitor's system setting).
+  Placeholders (written in double braces): TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}" />
+  <meta name="generator" content="StatusLite" />
+  <link rel="icon" href="{{FAVICON}}" />
+  <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+  <link rel="stylesheet" href="style.css" />
+  <style>:root { --accent-user: {{ACCENT}}; }</style>
+  <script>
+    (function () {
+      var t = document.documentElement.dataset.theme;
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.mode = t;
+    })();
+  </script>
+  {{HEAD}}
+</head>
+<body>
+  <main id="main">
+    <header>
+      <a class="brand" href="./" id="brand">{{TITLE}}</a>
+      <h1 id="overall-title">Loading status</h1>
+      <p id="overall-sub" class="lede">Fetching the latest checks.</p>
+      <p id="brief" class="lede" hidden><span id="brief-text"></span></p>
+    </header>
+
+    <div id="active"></div>
+
+    <section aria-labelledby="services-h">
+      <h2 id="services-h">Services</h2>
+      <div id="groups"></div>
+      <p class="note">Percentages are uptime over the last 90 days.</p>
+    </section>
+
+    <section aria-labelledby="history-h">
+      <h2 id="history-h">Past incidents</h2>
+      <div id="history"></div>
+    </section>
+
+    <footer>
+      <p>Updated <time id="updated">just now</time>. <span id="footer-text"></span></p>
+      <p><span id="links"></span> <a href="feed.xml">Atom feed</a> <a href="status.json">JSON</a> <a href="#connect">Connect an AI agent</a></p>
+      <p>Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a>.</p>
+    </footer>
+  </main>
+
+  <dialog id="incident-dialog" aria-labelledby="dlg-title">
+    <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <script id="sl-boot" type="application/json">{{BOOT}}</script>
+  <script src="app.js" defer></script>
+</body>
+</html>

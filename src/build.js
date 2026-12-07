@@ -1,11 +1,44 @@
-// Static site generator: template/ + status JSON -> dist/
+// Static site generator: a template (templates/<name>/ or your own folder) + status JSON -> dist/
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escapeHtml } from './markdown.js';
 import { publicFiles } from './outputs.js';
+import { BUILTIN_TEMPLATES } from './config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const TEMPLATES_DIR = path.join(ROOT, 'templates');
+export { BUILTIN_TEMPLATES };
+
+/**
+ * Where a template lives: a built-in name ("default", "minimal", ...) or a
+ * folder with an index.html, relative to the working directory.
+ */
+export function resolveTemplate(name = 'default', cwd = process.cwd()) {
+  if (!name || BUILTIN_TEMPLATES.includes(name)) {
+    return { name: name || 'default', dir: path.join(TEMPLATES_DIR, name || 'default'), builtin: true };
+  }
+  const dir = path.resolve(cwd, name);
+  if (!fs.existsSync(path.join(dir, 'index.html'))) {
+    throw new Error(`site.template: "${name}" is not a built-in template (${BUILTIN_TEMPLATES.join(', ')}) and has no index.html`);
+  }
+  return { name, dir, builtin: false };
+}
+
+/** Copy a template's files (everything except index.html) over the shared defaults. */
+function copyTemplateAssets(template, dest) {
+  fs.copyFileSync(path.join(TEMPLATES_DIR, 'app.js'), path.join(dest, 'app.js'));
+  fs.copyFileSync(path.join(TEMPLATES_DIR, 'favicon.svg'), path.join(dest, 'favicon.svg'));
+  fs.copyFileSync(path.join(TEMPLATES_DIR, 'default', 'style.css'), path.join(dest, 'style.css'));
+  copyDir(template.dir, dest, (name) => name !== 'index.html' && name !== 'README.md' && !name.startsWith('.'));
+}
+
+function customHead(cfg) {
+  let head = '';
+  if (cfg.site.css) head += '<link rel="stylesheet" href="custom.css" />';
+  if (cfg.site.head) head += `\n${cfg.site.head}`;
+  return head;
+}
 
 export function writeFiles(dir, files) {
   for (const [rel, content] of Object.entries(files)) {
@@ -15,9 +48,10 @@ export function writeFiles(dir, files) {
   }
 }
 
-function copyDir(src, dest) {
+function copyDir(src, dest, keep = () => true) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (!keep(entry.name)) continue;
     const s = path.join(src, entry.name);
     const d = path.join(dest, entry.name);
     if (entry.isDirectory()) copyDir(s, d);
@@ -37,8 +71,8 @@ export function resolveDataUrl(cfg, env = process.env) {
 /** JSON safe to embed inside <script type="application/json">. */
 const embed = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
-export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
-  const tpl = fs.readFileSync(path.join(ROOT, 'template', 'index.html'), 'utf8');
+export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '', mcpEndpoint = '', template } = {}) {
+  const tpl = fs.readFileSync(path.join((template || resolveTemplate(cfg.site.template)).dir, 'index.html'), 'utf8');
   const boot = {
     site: {
       title: cfg.site.title,
@@ -54,13 +88,18 @@ export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '', mcpEn
     repo: process.env.GITHUB_REPOSITORY || '',
     snapshot: status,
   };
-  const accent = /^#[0-9a-f]{3,8}$/i.test(cfg.site.accent) ? cfg.site.accent : '#3ddc97';
-  return tpl
+  // 'initial' makes var(--accent-user, <template default>) fall back to the template's own colour.
+  const accent = /^#[0-9a-f]{3,8}$/i.test(cfg.site.accent) ? cfg.site.accent : 'initial';
+  const head = customHead(cfg);
+  const page = tpl.includes('{{HEAD}}') ? tpl : tpl.replace('</head>', '{{HEAD}}\n</head>');
+  return page
     .replaceAll('{{TITLE}}', escapeHtml(cfg.site.title))
+    .replaceAll('{{URL}}', escapeHtml(cfg.site.url))
     .replaceAll('{{DESCRIPTION}}', escapeHtml(cfg.site.description))
     .replaceAll('{{THEME}}', escapeHtml(cfg.site.theme))
     .replaceAll('{{ACCENT}}', accent)
     .replaceAll('{{FAVICON}}', escapeHtml(cfg.site.favicon || 'favicon.svg'))
+    .replace('{{HEAD}}', () => head)
     .replace('{{BOOT}}', () => embed(boot));
 }
 
@@ -69,22 +108,30 @@ export function renderIndex(cfg, status, { dataUrl = '', askEndpoint = '', mcpEn
  * to the root and the live status page to /demo (used by the StatusLite repo
  * itself; forks get just their status page at the root).
  */
+function writePage(cfg, status, dir, opts) {
+  const template = resolveTemplate(cfg.site.template);
+  fs.mkdirSync(dir, { recursive: true });
+  copyTemplateAssets(template, dir);
+  if (cfg.site.css) fs.copyFileSync(path.resolve(cfg.site.css), path.join(dir, 'custom.css'));
+  fs.writeFileSync(path.join(dir, 'index.html'), renderIndex(cfg, status, { ...opts, template }));
+  writeFiles(dir, publicFiles(status, cfg.site.url));
+}
+
 export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
   const pageDir = showcase ? path.join(out, 'demo') : out;
-  fs.mkdirSync(pageDir, { recursive: true });
-
-  fs.writeFileSync(path.join(pageDir, 'index.html'), renderIndex(cfg, status, { dataUrl, askEndpoint, mcpEndpoint }));
-  for (const f of ['app.js', 'style.css', 'favicon.svg']) {
-    fs.copyFileSync(path.join(ROOT, 'template', f), path.join(pageDir, f));
-  }
-  writeFiles(pageDir, publicFiles(status, cfg.site.url));
+  writePage(cfg, status, pageDir, { dataUrl, askEndpoint, mcpEndpoint });
 
   if (showcase) {
     copyDir(path.join(ROOT, 'website'), out);
     copyDir(path.join(ROOT, 'docs'), path.join(out, 'docs'));
     fs.copyFileSync(path.join(ROOT, 'src', 'markdown.js'), path.join(out, 'assets', 'markdown.js'));
-    fs.copyFileSync(path.join(ROOT, 'template', 'favicon.svg'), path.join(out, 'favicon.svg'));
+    fs.copyFileSync(path.join(TEMPLATES_DIR, 'favicon.svg'), path.join(out, 'favicon.svg'));
+    // A live preview of every built-in template, for the website's template gallery.
+    for (const name of BUILTIN_TEMPLATES) {
+      const previewCfg = { ...cfg, site: { ...cfg.site, template: name, css: '', head: '' } };
+      writePage(previewCfg, status, path.join(out, 'preview', name), { dataUrl });
+    }
   }
   if (cfg.site.cname) fs.writeFileSync(path.join(out, 'CNAME'), cfg.site.cname.trim());
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
