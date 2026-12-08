@@ -34,3 +34,6 @@ a:focus-visible { outline: 1px solid var(--g); outline-offset: 2px; }
 .chrome:has(.sl-links:not(:empty)) span { margin-right: 0; }
 .foot { max-width: 960px; margin: 14px auto 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--dim); font-size: 12px; }
 @media (max-width: 640px) { .chrome { flex-wrap: wrap; } .chrome span { flex-basis: 50%; text-align: left; margin-right: 0; } .chrome .sl-links { flex-basis: 100%; } }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: #101510; --sl-tip-ink: var(--fg); --sl-tip-border: 1px solid var(--g); --sl-tip-radius: 0; --sl-tip-font: "IBM Plex Mono", ui-monospace, monospace; }

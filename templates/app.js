@@ -355,7 +355,7 @@
       const date = new Date(d.date + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
       tip.innerHTML = d.status === 'nodata'
         ? `<b>${esc(date)}</b>No data`
-        : `<b>${esc(date)}</b>${pct(d.uptime)} uptime${d.avgMs != null ? `, ${d.avgMs} ms average` : ''}${d.down ? `<br>${d.down} failed check${d.down > 1 ? 's' : ''}` : ''}`;
+        : `<b>${esc(date)}</b>${esc(m.name)}<br>${LABEL[d.status] || d.status} · ${pct(d.uptime)} uptime${d.avgMs != null ? `<br>${d.avgMs} ms average` : ''}${d.down ? `<br>${d.down} failed check${d.down > 1 ? 's' : ''}` : ''}${d.degraded ? `<br>${d.degraded} slow check${d.degraded > 1 ? 's' : ''}` : ''}`;
       tip.hidden = false;
       const r = b.getBoundingClientRect();
       const tw = tip.offsetWidth;

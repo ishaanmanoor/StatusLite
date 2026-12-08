@@ -90,7 +90,7 @@
         <div class="card-top"><div><h3 style="font-size:14px">${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div>${badge(c.current)}</div>
         <div class="lat"><b class="mono">${c.latencyNow || "–"}<small style="font-size:13px;color:var(--muted)"> ms</small></b><span>last ${c.latency.length} checks</span></div>
         ${spark(c.latency, HEX[c.current])}
-        <div class="mini">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="mini">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" ${S.tip(d, c.name)}></div>`).join("")}</div>
         <div class="mini-foot mono"><span>30d</span><span>${c.uptime}% · 90d</span></div>
       </article>`).join("");
 

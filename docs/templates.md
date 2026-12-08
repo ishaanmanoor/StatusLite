@@ -30,6 +30,8 @@ StatusLite includes twelve complete page templates. Select one in `statuslite.co
 
 The templates from `hosted` on draw the whole page from one object built by `templates/statusview.js`, which documents its fields. To change one, eject it and edit the `renderTemplate` function at the bottom of its `index.html`.
 
+Hovering (or tapping) any daily bar shows that day's status, uptime, average response time and failed or slow checks. In the newer templates any element with a `data-tip` attribute gets this tooltip; restyle it with the `--sl-tip-bg`, `--sl-tip-ink`, `--sl-tip-border`, `--sl-tip-radius`, `--sl-tip-font` and `--sl-tip-shadow` CSS variables.
+
 ## Preview and list templates
 
 The [template gallery](templates.html) shows each built-in template with a live preview. In a project directory, run:

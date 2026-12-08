@@ -69,7 +69,7 @@
     $("comps").innerHTML = S.components.map(c => `
       <div class="comp">
         <div class="name"><b>${S.esc(c.name)}</b><span class="state" style="background:${C[c.current]};color:${fg(c.current)}">${S.LABELS[c.current]}</span></div>
-        <div class="hist"><div class="blocks">${c.days.slice(-span).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="hist"><div class="blocks">${c.days.slice(-span).map(d => `<div style="background:${C[d.state]}" ${S.tip(d, c.name)}></div>`).join("")}</div>
         <div class="hist-foot mono"><span>-${span}D</span><span>${c.uptime}%</span><span>NOW</span></div></div>
       </div>`).join("");
   }

@@ -72,3 +72,6 @@ html #incident-dialog .close { top: 5px; right: 6px; width: 16px; min-width: 0; 
 html #incident-dialog .code-block { background: var(--hi); border-radius: 0; box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi); }
 html #incident-dialog .copy-btn { background: var(--face); border-radius: 0; border: 0; min-width: 0; box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi); }
 html #incident-dialog .pill { border-radius: 0; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: #ffffe1; --sl-tip-ink: #000; --sl-tip-border: 1px solid #000; --sl-tip-radius: 0; --sl-tip-shadow: 2px 2px 0 rgba(0,0,0,.35); --sl-tip-font: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif; }

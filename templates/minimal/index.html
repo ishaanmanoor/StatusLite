@@ -83,7 +83,7 @@
     for (let i = 0; i < 90; i++) {
       const worst = S.components.map(c => c.days[i]).filter(Boolean).reduce((a, d) => RANK[d.state] > RANK[a.state] ? d : a, { state: "none" });
       const date = S.components[0]?.days[i]?.date || S.dayDate(89 - i);
-      strip.push(`<div style="background:${C[worst.state]}" title="${S.fmt(date)}: ${S.LABELS[worst.state]}"></div>`);
+      strip.push(`<div style="background:${C[worst.state]}" ${S.tipAll(i)}></div>`);
     }
     $("strip").innerHTML = strip.join("");
 

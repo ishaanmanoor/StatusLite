@@ -83,7 +83,7 @@
     $("brief").hidden = !S.brief;
     $("brief").textContent = S.brief;
     $("items").innerHTML = S.components.map(c => `<div class="ln ${c.current === "warn" || c.current === "down" ? "bad" : ""}"><span>${up(c.name)}</span><span class="dots"></span><span>${LBL[c.current]}</span></div>`).join("");
-    $("hist").innerHTML = S.components.map(c => `<div style="margin-bottom:6px"><div class="ln small"><span>${up(c.name)}</span><span class="dots"></span><span>${c.uptime}%</span></div><div class="strip">${c.days.map(d => `<i class="${d.state}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></i>`).join("")}</div></div>`).join("");
+    $("hist").innerHTML = S.components.map(c => `<div style="margin-bottom:6px"><div class="ln small"><span>${up(c.name)}</span><span class="dots"></span><span>${c.uptime}%</span></div><div class="strip">${c.days.map(d => `<i class="${d.state}" ${S.tip(d, c.name)}></i>`).join("")}</div></div>`).join("");
     $("up").textContent = S.overallUptime + "%";
     $("n-act").textContent = S.activeCount;
     $("n-mnt").textContent = S.maintCount;

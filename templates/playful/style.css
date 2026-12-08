@@ -68,3 +68,7 @@ header + .sl-links:empty { display: none; }
 .chat + .chat-head { margin-top: 22px; }
 .hist .t a { text-decoration: none; }
 .hist .t a:hover { text-decoration: underline; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--card); --sl-tip-ink: var(--ink); --sl-tip-border: 2px solid var(--ink); --sl-tip-radius: 14px; --sl-tip-shadow: 0 4px 0 var(--ink); }
+.sl-tip { font-weight: 700; }

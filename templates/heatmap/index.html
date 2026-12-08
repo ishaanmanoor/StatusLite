@@ -69,14 +69,14 @@
     $("tz").textContent = S.tzLabel;
     const ref = S.components[0]?.days || [];
     const lead = ref.length ? ref[0].date.getDay() : 0;
-    const cells = (days) => Array(lead).fill(`<div style="visibility:hidden"></div>`).concat(days.map(d =>
-      `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}${d.mins ? ` · ${d.mins} min` : ""}"></div>`)).join("");
+    const cells = (days, tip) => Array(lead).fill(`<div style="visibility:hidden"></div>`).concat(days.map((d, i) =>
+      `<div style="background:${C[d.state]}"${tip(d, i)}></div>`)).join("");
     const worst = ref.map((_, i) => S.components.map(c => c.days[i]).filter(Boolean).reduce((a, d) => RANK[d.state] > RANK[a.state] ? d : a));
-    $("hm-all").innerHTML = cells(worst);
+    $("hm-all").innerHTML = cells(worst, (d, i) => S.tipAll(i));
     $("grid").innerHTML = S.components.map(c => `
       <article class="card comp">
         <div class="comp-top"><div><h3 style="font-size:14px">${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div><span class="lbl" style="color:${C[c.current]};border-color:${C[c.current]}">${S.LABELS[c.current]}</span></div>
-        <div class="hm-wrap"><div class="hm">${cells(c.days)}</div></div>
+        <div class="hm-wrap"><div class="hm">${cells(c.days, (d) => S.tip(d, c.name))}</div></div>
         <div class="comp-foot mono"><span>${c.days.filter(d => d.state === "warn" || d.state === "down").length} incident days</span><span>${c.uptime}%</span></div>
       </article>`).join("");
     $("act-sec").hidden = !S.actives.length;

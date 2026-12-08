@@ -83,7 +83,7 @@
     $("brief-box").hidden = !S.brief;
     $("brief").textContent = S.brief;
     $("lv").innerHTML = S.components.map(c => `<tr tabindex="0"><td><span class="ico" style="background:${C[c.current]}"></span>${e(c.name)}</td><td class="hs">${e(c.note)}</td><td>${S.LABELS[c.current]}</td><td>${c.uptime}%</td></tr>`).join("");
-    $("rows").innerHTML = S.components.map(c => `<div class="row"><span>${e(c.name)}</span><div class="prog sunken">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div><span>${c.uptime}%</span></div>`).join("");
+    $("rows").innerHTML = S.components.map(c => `<div class="row"><span>${e(c.name)}</span><div class="prog sunken">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" ${S.tip(d, c.name)}></div>`).join("")}</div><span>${c.uptime}%</span></div>`).join("");
     $("sb1").textContent = `${S.components.length} component(s)`;
     $("sb2").textContent = `90d uptime: ${S.overallUptime}%`;
     $("tz").textContent = S.tzLabel;

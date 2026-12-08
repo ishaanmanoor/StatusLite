@@ -42,3 +42,6 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 .top .sl-links { margin-top: -16px; color: var(--muted); }
 .brief { margin: 0 0 0 21px; color: var(--ink); font-size: 14px; border-left: 2px solid var(--line); padding-left: 12px; }
 footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--ink); --sl-tip-ink: var(--bg); --sl-tip-radius: 6px; }

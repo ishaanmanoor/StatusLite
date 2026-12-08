@@ -75,7 +75,7 @@
     L.push(`  <span class="dim">${pad("COMPONENT", nameW)} ${pad("STATUS", 13)} ${pad("HISTORY", days)}  UPTIME</span>`);
     S.components.forEach(c => {
       const [t, cls] = TAG[c.current];
-      const hist = c.days.slice(-days).map(d => `<span class="${CH[d.state][1]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}">${CH[d.state][0]}</span>`).join("");
+      const hist = c.days.slice(-days).map(d => `<span class="${CH[d.state][1]}" ${S.tip(d, c.name)}>${CH[d.state][0]}</span>`).join("");
       L.push(`  ${e(pad(c.name, nameW))} <span class="${cls}">${pad(t, 13)}</span> ${hist}  ${c.uptime}%`);
     });
     L.push(`  <span class="dim">legend:</span> <span class="g">█</span> ok  <span class="a">▓</span> degraded  <span class="r">█</span> outage  <span class="b">▒</span> maintenance  <span class="dim">·</span> no data`);

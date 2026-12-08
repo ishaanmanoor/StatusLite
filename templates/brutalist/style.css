@@ -72,3 +72,7 @@ a.btn { text-decoration: none; display: inline-block; }
 td.big a { text-decoration: none; }
 td.big a:hover { text-decoration: underline; }
 footer a { color: var(--hi); }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--ink); --sl-tip-ink: var(--hi); --sl-tip-radius: 0; --sl-tip-border: 3px solid var(--ink); --sl-tip-shadow: 5px 5px 0 var(--hi), 5px 5px 0 3px var(--ink); --sl-tip-font: "Space Mono", ui-monospace, monospace; }
+.blocks div[data-tip]:hover { filter: none; transform: scaleY(1.15); }
