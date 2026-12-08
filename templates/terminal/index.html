@@ -1,78 +1,122 @@
 <!doctype html>
 <!--
   StatusLite template: terminal
-  Monospace, dark only. Suits developer tools and APIs.
-  Placeholders (written in double braces): TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
 -->
-<html lang="en" data-mode="dark">
+<html lang="en" data-theme="{{THEME}}">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{TITLE}}</title>
-  <meta name="description" content="{{DESCRIPTION}}" />
-  <meta name="generator" content="StatusLite" />
-  <link rel="icon" href="{{FAVICON}}" />
-  <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
-  <link rel="stylesheet" href="style.css" />
-  <style>:root { --accent-user: {{ACCENT}}; }</style>
-  {{HEAD}}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
 </head>
 <body>
-  <main id="main">
-    <header class="prompt">
-      <a class="brand" href="./" id="brand">{{TITLE}}</a>
-      <nav aria-label="Page"><span id="links"></span><a href="feed.xml">feed</a><a href="status.json">json</a><a href="#connect">mcp</a></nav>
-    </header>
+<main class="win" aria-label="{{TITLE}}">
+  <div class="chrome"><i aria-hidden="true" style="background:#ff5f56"></i><i aria-hidden="true" style="background:#ffbd2e"></i><i aria-hidden="true" style="background:#27c93f"></i><span id="host" aria-hidden="true">status: ~</span><nav class="sl-links" id="links" aria-label="Links"></nav></div>
+  <div class="screen"><div id="out" role="log"></div></div>
+</main>
+<footer class="foot"><span id="footer-text"></span><span>Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></footer>
 
-    <section class="banner" id="hero" aria-live="polite">
-      <p class="cmd" aria-hidden="true">status --summary</p>
-      <h1 id="overall-title">Loading status</h1>
-      <p id="overall-sub">Fetching the latest checks.</p>
-    </section>
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
 
-    <section id="brief" hidden>
-      <p class="cmd" aria-hidden="true">status --explain</p>
-      <p id="brief-text"></p>
-    </section>
+<script>
+(() => {
+  const out = document.getElementById("out");
+  const CH = { ok: ["█", "g"], warn: ["▓", "a"], down: ["█", "r"], maint: ["▒", "b"], none: ["·", "dim"] };
+  const TAG = { ok: ["OPERATIONAL", "g"], warn: ["DEGRADED", "a"], down: ["OUTAGE", "r"], maint: ["MAINTENANCE", "b"], none: ["NO DATA", "dim"] };
+  const SEV = { down: ["CRIT", "r"], warn: ["WARN", "a"], maint: ["MAINT", "b"] };
+  const pad = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
+  const two = (n) => String(n).padStart(2, "0");
+  const stampOf = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+  let S = null, animated = false;
 
-    <section id="active" aria-label="Open incidents and maintenance"></section>
+  function charWidth() {
+    const s = document.createElement("span"); s.textContent = "0".repeat(50); s.style.visibility = "hidden";
+    out.appendChild(s); const w = s.getBoundingClientRect().width / 50; s.remove(); return w || 8.4;
+  }
 
-    <section aria-labelledby="services-h">
-      <p class="cmd" aria-hidden="true">status --services</p>
-      <h2 id="services-h" class="visually-hidden">Services</h2>
-      <div id="groups"></div>
-    </section>
+  function render() {
+    const e = S.esc;
+    const user = (S.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "status").slice(0, 20);
+    const prompt = cmd => `<span class="p">${e(user)}@status</span><span class="dim">:</span><span class="b">~</span><span class="dim">$</span> <span class="w">${cmd}</span>`;
+    document.getElementById("host").textContent = `${user}@status: ~`;
+    const nameW = Math.min(22, Math.max(9, ...S.components.map(c => c.name.length)) + 1);
+    const cols = Math.floor(out.clientWidth / charWidth());
+    const days = Math.max(10, Math.min(90, cols - nameW - 30));
+    const L = [];
+    L.push(`<span class="dim">Last login: ${stampOf(new Date())} ${e(S.tzLabel)} on ttys001</span>`);
+    L.push("");
+    L.push(prompt(`${e(user)} status --summary`));
+    L.push(`  <span class="dim">STATE   </span>  <span class="${TAG[S.overallState][1]}">${e(S.overallLabel)}</span>`);
+    L.push(`  <span class="dim">MESSAGE </span>  <h1>${e(S.headline)}</h1>`);
+    L.push(`  <span class="dim">NOTE    </span>  ${e(S.subline)}`);
+    if (S.brief) L.push(`  <span class="dim">SUMMARY </span>  ${e(S.brief)}`);
+    L.push(`  <span class="dim">UPTIME  </span>  ${S.overallUptime}% <span class="dim">(90d avg)</span>`);
+    L.push(`  <span class="dim">CHECKED </span>  ${stampOf(new Date(S.generatedAt))} <span class="dim">(<span id="ago">${S.ago(S.generatedAt)}</span>)</span> <span class="g">● live</span>`);
+    L.push("");
+    L.push(prompt(`${e(user)} components --days=${days}`));
+    L.push(`  <span class="dim">${pad("COMPONENT", nameW)} ${pad("STATUS", 13)} ${pad("HISTORY", days)}  UPTIME</span>`);
+    S.components.forEach(c => {
+      const [t, cls] = TAG[c.current];
+      const hist = c.days.slice(-days).map(d => `<span class="${CH[d.state][1]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}">${CH[d.state][0]}</span>`).join("");
+      L.push(`  ${e(pad(c.name, nameW))} <span class="${cls}">${pad(t, 13)}</span> ${hist}  ${c.uptime}%`);
+    });
+    L.push(`  <span class="dim">legend:</span> <span class="g">█</span> ok  <span class="a">▓</span> degraded  <span class="r">█</span> outage  <span class="b">▒</span> maintenance  <span class="dim">·</span> no data`);
+    L.push("");
+    L.push(prompt(`${e(user)} incidents --active`));
+    if (!S.actives.length) L.push(`  <span class="g">[OK]</span> no active incidents`);
+    S.actives.forEach(a => {
+      const [t, cls] = SEV[a.state];
+      L.push(`  <span class="${cls}">[${t}]</span> <h2><a href="#incident/${encodeURIComponent(a.id)}">${e(a.title)}</a></h2> <span class="dim">(${e(a.component)}) since ${a.started}</span>`);
+      a.updates.forEach((u, i) => {
+        L.push(`    <span class="dim">${u.time}</span>  <span class="${i === 0 ? cls : "dim"}">${pad(u.status.toUpperCase(), 14)}</span>${e(u.text)}`);
+      });
+    });
+    L.push("");
+    L.push(prompt(`${e(user)} incidents --history --limit=${S.incidents.length || 10}`));
+    if (!S.incidents.length) L.push(`  <span class="dim">no incidents in the last 90 days</span>`);
+    else L.push(`  <span class="dim">${pad("DATE", 8)} ${pad("SEV", 7)} ${pad("COMPONENT", 15)} ${pad("DURATION", 9)} TITLE</span>`);
+    S.incidents.forEach(i => {
+      const [t, cls] = SEV[i.sev];
+      L.push(`  ${pad(S.fmt(i.date, { month: "short", day: "2-digit" }), 8)} <span class="${cls}">${pad(t, 7)}</span> ${e(pad(i.comp, 15))} ${pad(i.dur, 9)} <a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a>`);
+    });
+    L.push("");
+    L.push(prompt(`${e(user)} subscribe`));
+    L.push(`  <a href="feed.xml">feed.xml</a>  <a href="rss.xml">rss.xml</a>  <a href="status.json">status.json</a>  <a href="#subscribe">badge</a>  <a href="#connect">mcp</a>`);
+    L.push("");
+    L.push(`${prompt("")}<span class="cursor" aria-hidden="true"></span>`);
 
-    <section id="ask" hidden aria-labelledby="ask-h">
-      <p class="cmd" aria-hidden="true">status --ask</p>
-      <h2 id="ask-h" class="visually-hidden">Ask about the status</h2>
-      <form id="ask-form"><input id="ask-q" name="q" maxlength="300" placeholder="was the api slow this week?" autocomplete="off" required /><button type="submit">enter</button></form>
-      <p id="ask-a" class="ask-answer" aria-live="polite"></p>
-    </section>
+    out.innerHTML = L.map((l, i) => `<div class="line" style="animation-delay:${animated ? 0 : i * 45}ms">${l || " "}</div>`).join("");
+    animated = true;
+  }
 
-    <section aria-labelledby="history-h">
-      <p class="cmd" aria-hidden="true">status --incidents --days 90</p>
-      <h2 id="history-h" class="visually-hidden">Past incidents</h2>
-      <div id="history"></div>
-    </section>
-
-    <section id="report" hidden aria-labelledby="report-h">
-      <details><summary><span class="cmd" id="report-h">status --weekly-report</span></summary><div id="report-body" class="prose"></div></details>
-    </section>
-
-    <footer>
-      <p># updated <time id="updated">just now</time> <span id="footer-text"></span></p>
-      <p># powered by <a href="https://github.com/ishaanmanoor/StatusLite">statuslite</a></p>
-    </footer>
-  </main>
-
-  <dialog id="incident-dialog" aria-labelledby="dlg-title">
-    <form method="dialog"><button class="close" aria-label="Close">[x]</button></form>
-    <div id="dlg-body"></div>
-  </dialog>
-  <div id="tip" class="tip" role="tooltip" hidden></div>
-
-  <script id="sl-boot" type="application/json">{{BOOT}}</script>
-  <script src="app.js" defer></script>
+  window.renderTemplate = (next) => { S = next; render(); };
+  // Column widths depend on the web font; measure again once it has loaded.
+  document.fonts?.ready.then(() => { if (S) render(); });
+  let w = window.innerWidth;
+  window.addEventListener("resize", () => { if (S && Math.abs(window.innerWidth - w) > 40) { w = window.innerWidth; render(); } });
+  setInterval(() => { const el = document.getElementById("ago"); if (el && S) el.textContent = S.ago(S.generatedAt); }, 15000);
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

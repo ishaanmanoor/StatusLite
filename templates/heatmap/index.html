@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  StatusLite template: heatmap
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="./"><b aria-hidden="true"></b><span id="brand-name">{{TITLE}}</span></a><nav class="sl-links" id="links" aria-label="Links"></nav><a class="btn" href="#subscribe">Watch</a></header>
+  <main style="display:flex;flex-direction:column;gap:28px">
+    <div class="card flash" role="status" id="flash"><i aria-hidden="true"></i><div><h1 id="hl">Loading status</h1><p id="sl"></p><p class="brief" id="brief" hidden></p></div></div>
+
+    <section class="card big" aria-labelledby="all">
+      <div class="big-head"><h2 id="all">All systems · last 13 weeks</h2><span class="mono" id="avg"></span></div>
+      <div class="hm-wrap"><div class="hm lg" id="hm-all" role="img" aria-label="Worst daily status across all components"></div></div>
+      <div class="legend" aria-hidden="true">Less issues <i style="background:var(--ok)"></i><i style="background:var(--maint)"></i><i style="background:var(--warn)"></i><i style="background:var(--down)"></i> More issues</div>
+    </section>
+
+    <section aria-labelledby="cmp"><h2 class="sh" id="cmp">Components</h2><div class="grid" id="grid"></div></section>
+
+    <section aria-labelledby="ac" id="act-sec"><h2 class="sh" id="ac">Active incidents</h2><div id="actives"></div></section>
+
+    <section aria-labelledby="hi"><h2 class="sh" id="hi">Incident history</h2><ul class="card hist" id="hist"></ul></section>
+  </main>
+  <footer><span><span id="footer-text"></span> Each square is one day. Hover for details.</span><span>Times in <span id="tz">local time</span> · <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></footer>
+</div>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const RANK = { none: 0, ok: 1, maint: 2, warn: 3, down: 4 };
+  const link = (id, text) => `<a href="#incident/${encodeURIComponent(id)}">${text}</a>`;
+  let S = null;
+
+  function render() {
+    const e = S.esc;
+    $("flash").dataset.s = S.overallState;
+    $("hl").textContent = S.headline;
+    $("sl").textContent = S.subline;
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("avg").textContent = `${S.overallUptime}% avg uptime`;
+    $("tz").textContent = S.tzLabel;
+    const ref = S.components[0]?.days || [];
+    const lead = ref.length ? ref[0].date.getDay() : 0;
+    const cells = (days) => Array(lead).fill(`<div style="visibility:hidden"></div>`).concat(days.map(d =>
+      `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}${d.mins ? ` · ${d.mins} min` : ""}"></div>`)).join("");
+    const worst = ref.map((_, i) => S.components.map(c => c.days[i]).filter(Boolean).reduce((a, d) => RANK[d.state] > RANK[a.state] ? d : a));
+    $("hm-all").innerHTML = cells(worst);
+    $("grid").innerHTML = S.components.map(c => `
+      <article class="card comp">
+        <div class="comp-top"><div><h3 style="font-size:14px">${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div><span class="lbl" style="color:${C[c.current]};border-color:${C[c.current]}">${S.LABELS[c.current]}</span></div>
+        <div class="hm-wrap"><div class="hm">${cells(c.days)}</div></div>
+        <div class="comp-foot mono"><span>${c.days.filter(d => d.state === "warn" || d.state === "down").length} incident days</span><span>${c.uptime}%</span></div>
+      </article>`).join("");
+    $("act-sec").hidden = !S.actives.length;
+    $("actives").innerHTML = S.actives.map(a => `
+      <p class="act-title">${link(a.id, e(a.title))} <span>· ${e(a.component)} · since ${a.started}</span></p>
+      <div class="card act"><ol>${a.updates.map(u => `<li><span class="mono" style="color:var(--muted)">${u.time}</span><b style="font-weight:600">${e(u.status)}</b><p style="margin:0">${e(u.text)}</p></li>`).join("")}</ol></div>`).join("");
+    $("hist").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<li><i style="background:${C[i.sev]}"></i><span>${link(i.id, e(i.title))}<small>${e(i.comp)} · ${S.fmt(i.date, { month: "short", day: "numeric" })}</small></span><span class="mono" style="color:var(--muted)">${i.dur}</span></li>`).join("")
+      : `<li><i style="background:var(--ok)"></i><span>No incidents in the last 90 days.</span><span></span></li>`;
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

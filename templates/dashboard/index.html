@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+  StatusLite template: dashboard
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><b aria-hidden="true"></b><a href="./" id="brand">{{TITLE}}</a> <span class="live"><i aria-hidden="true"></i>Live</span></div>
+    <nav class="sl-links" id="links" aria-label="Links"></nav>
+    <span class="clock mono" id="clock"></span>
+    <a class="sub" href="#subscribe">Subscribe</a>
+  </header>
+  <main style="display:flex;flex-direction:column;gap:20px">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" id="h1">{{TITLE}}</h1>
+    <dl class="kpis" id="kpis"></dl>
+    <p class="panel brief" id="brief" hidden></p>
+    <section aria-label="Components" class="grid" id="grid"></section>
+    <div class="split">
+      <section class="panel" aria-labelledby="ai"><h2 id="ai"><span>Active incidents</span><span id="ai-badge"></span></h2>
+        <div id="ai-body"></div>
+      </section>
+      <section class="panel" aria-labelledby="hi"><h2 id="hi">Incident history</h2>
+        <div class="tw"><table><thead><tr><th>Incident</th><th class="hs">Component</th><th>Severity</th><th class="r">Duration</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><span id="footer-text"></span><span>Updated <span id="ago">just now</span> · Times in <span id="tz">local time</span> · Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></footer>
+</div>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const BG = { ok: "#0e2a1a", warn: "#3a2a0b", down: "#3a1212", maint: "#0f2444", none: "#1a222b" };
+  const HEX = { ok: "#2dd4bf", warn: "#f5a524", down: "#f04444", maint: "#4c9aff", none: "#8b98a5" };
+  const SEV = { down: "Outage", warn: "Degraded", maint: "Maintenance" };
+  let S = null;
+  const badge = (s, t) => `<span class="badge" style="background:${BG[s]};color:${C[s] === "var(--empty)" ? "var(--muted)" : C[s]}"><i style="background:${C[s]}"></i>${t || S.LABELS[s]}</span>`;
+
+  function spark(vals, color) {
+    const w = 240, h = 48, max = Math.max(...vals) * 1.1, min = Math.min(...vals) * 0.8;
+    const range = max - min || 1;
+    const pts = vals.map((v, i) => [(i / (vals.length - 1)) * w, h - ((v - min) / range) * h]);
+    const line = pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${h} ${line} ${w},${h}" fill="${color}" opacity=".12"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  function render() {
+    const e = S.esc;
+    const lat = S.components.map(c => c.latencyNow).filter(v => v).sort((a, b) => a - b);
+    const med = lat.length ? `${lat[Math.floor((lat.length - 1) / 2)]} ms` : "–";
+    $("kpis").innerHTML = [
+      ["Overall", `<span style="color:${C[S.overallState]}">${e(S.overallText)}</span>`],
+      ["90-day uptime", `<span class="mono">${S.overallUptime}%</span>`],
+      ["Active incidents", `<span class="mono">${S.activeCount}</span>`],
+      ["Median latency", `<span class="mono">${med}</span>`]
+    ].map(([k, v]) => `<div class="kpi"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+
+    $("grid").innerHTML = S.components.map(c => `
+      <article class="card">
+        <div class="card-top"><div><h3 style="font-size:14px">${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div>${badge(c.current)}</div>
+        <div class="lat"><b class="mono">${c.latencyNow || "–"}<small style="font-size:13px;color:var(--muted)"> ms</small></b><span>last ${c.latency.length} checks</span></div>
+        ${spark(c.latency, HEX[c.current])}
+        <div class="mini">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="mini-foot mono"><span>30d</span><span>${c.uptime}% · 90d</span></div>
+      </article>`).join("");
+
+    const a0 = S.actives[0];
+    $("ai-badge").innerHTML = a0 ? badge(a0.state, e(a0.status)) : badge("ok", "All clear");
+    $("ai-body").innerHTML = S.actives.length ? S.actives.map(a => `
+      <div style="padding:12px 16px 0"><b><a href="#incident/${encodeURIComponent(a.id)}">${e(a.title)}</a></b><div class="mono" style="color:var(--muted);font-size:12px">${e(a.component)} · since ${a.started}</div></div>
+      <ul class="tl" data-s="${a.state}">${a.updates.map(u => `<li><i aria-hidden="true"></i><span class="t mono">${u.time}</span><div><b>${e(u.status)}</b><p>${e(u.text)}</p></div></li>`).join("")}</ul>`).join("")
+      : `<p class="empty">No open incidents. Everything is running normally.</p>`;
+
+    $("rows").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<tr><td><div><a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a></div><div style="color:var(--muted);font-size:12px" class="mono">${S.fmt(i.date, { month: "short", day: "numeric" })}</div></td><td class="hs" style="color:var(--muted)">${e(i.comp)}</td><td>${badge(i.sev, SEV[i.sev])}</td><td class="r mono">${i.dur}</td></tr>`).join("")
+      : `<tr><td colspan="4" style="color:var(--muted)">No incidents in the last 90 days.</td></tr>`;
+    $("tz").textContent = S.tzLabel;
+    $("ago").textContent = S.ago(S.generatedAt);
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  const tick = () => {
+    $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hourCycle: "h23" }) + " " + (S ? S.tzLabel : "");
+    if (S) $("ago").textContent = S.ago(S.generatedAt);
+  };
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

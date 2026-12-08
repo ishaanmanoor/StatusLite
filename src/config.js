@@ -3,7 +3,7 @@ import path from 'node:path';
 import { validTimeZone } from './store.js';
 
 /** Templates shipped in templates/<name>/. */
-export const BUILTIN_TEMPLATES = ['default', 'classic', 'minimal', 'compact', 'terminal'];
+export const BUILTIN_TEMPLATES = ['default', 'classic', 'hosted', 'minimal', 'terminal', 'dashboard', 'heatmap', 'brutalist', 'playful', 'retro95', 'receipt', 'departures'];
 
 export const DEFAULTS = {
   timezone: 'UTC',

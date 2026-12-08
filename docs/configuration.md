@@ -15,7 +15,7 @@ All settings live in `statuslite.config.json`. Only `monitors` is required. Add 
 | `url` | | Public URL of the page, used in alerts and feeds |
 | `logo` | | Image URL; replaces the title in the header |
 | `favicon` | built-in | Favicon URL |
-| `template` | `"default"` | `default`, `classic`, `minimal`, `compact`, `terminal`, or a folder containing a custom `index.html` |
+| `template` | `"default"` | A built-in template name (see [templates](templates.md)) or a folder containing a custom `index.html` |
 | `css` | | Extra stylesheet file copied into the generated page |
 | `head` | | HTML inserted in the page head, such as font links or analytics |
 | `theme` | `"light"` | `auto`, `light` or `dark` (visitors can toggle) |

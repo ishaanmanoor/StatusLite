@@ -57,7 +57,7 @@ Short, imperative, ideally [Conventional Commits](https://www.conventionalcommit
 | `src/store.js` | JSON history storage + uptime maths |
 | `src/ai.js` | AI brief, postmortems, weekly report, Q&A |
 | `src/server.js` | Self-hosted server + API |
-| `templates/` | Status page templates (default, minimal, compact, terminal) and the shared app.js |
+| `templates/` | Status page templates, the shared app.js and statusview.js (the data adapter the gallery templates draw from) |
 | `website/` | Project website (published only from the upstream repo) |
 | `docs/` | Documentation (also rendered on the website) |
 | `.github/workflows/` | Monitor, Site, AI reports, CI, Docker |

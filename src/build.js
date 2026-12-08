@@ -28,6 +28,7 @@ export function resolveTemplate(name = 'default', cwd = process.cwd()) {
 /** Copy a template's files (everything except index.html) over the shared defaults. */
 function copyTemplateAssets(template, dest) {
   fs.copyFileSync(path.join(TEMPLATES_DIR, 'app.js'), path.join(dest, 'app.js'));
+  fs.copyFileSync(path.join(TEMPLATES_DIR, 'statusview.js'), path.join(dest, 'statusview.js'));
   fs.copyFileSync(path.join(TEMPLATES_DIR, 'favicon.svg'), path.join(dest, 'favicon.svg'));
   fs.copyFileSync(path.join(TEMPLATES_DIR, 'default', 'style.css'), path.join(dest, 'style.css'));
   copyDir(template.dir, dest, (name) => name !== 'index.html' && name !== 'README.md' && !name.startsWith('.'));

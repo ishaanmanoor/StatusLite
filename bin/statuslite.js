@@ -139,6 +139,7 @@ async function main() {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.cpSync(templateDir, target, { recursive: true, errorOnExist: true, force: false });
       fs.copyFileSync(path.join(ROOT, 'templates', 'app.js'), path.join(target, 'app.js'));
+      fs.copyFileSync(path.join(ROOT, 'templates', 'statusview.js'), path.join(target, 'statusview.js'));
       fs.copyFileSync(path.join(ROOT, 'templates', 'favicon.svg'), path.join(target, 'favicon.svg'));
       console.log(`Copied ${name} template to ${path.relative(process.cwd(), target) || '.'}.`);
       console.log(`Set site.template in your config to "${path.relative(process.cwd(), target).replaceAll('\\', '/') || '.'}" to use it.`);

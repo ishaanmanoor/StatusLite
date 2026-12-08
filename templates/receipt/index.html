@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  StatusLite template: receipt
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<nav class="sl-links table-links" id="links" aria-label="Links"></nav>
+<main class="receipt" aria-label="{{TITLE}}">
+  <div class="c">
+    <h1 class="logo" id="logo">{{TITLE}}</h1>
+    <div>SYSTEM STATUS RECEIPT</div>
+    <div class="small" id="stamp"></div>
+  </div>
+  <hr />
+  <div class="c" role="status"><b id="state"></b><br /><span id="hl">LOADING STATUS</span></div>
+  <div class="brief" id="brief" hidden></div>
+  <hr />
+  <div class="lbl">Components</div>
+  <div class="items" id="items"></div>
+  <hr />
+  <div class="lbl">90-day history</div>
+  <div id="hist"></div>
+  <hr class="dbl" />
+  <div class="ln total"><span>UPTIME 90D</span><span class="dots"></span><span id="up"></span></div>
+  <div class="ln"><span>ACTIVE INCIDENTS</span><span class="dots"></span><span id="n-act"></span></div>
+  <div class="ln"><span>UNDER MAINTENANCE</span><span class="dots"></span><span id="n-mnt"></span></div>
+  <div id="active"></div>
+  <hr />
+  <div class="lbl">Recent incidents</div>
+  <div class="items" id="inc"></div>
+  <hr />
+  <div class="lbl">Get updates</div>
+  <div class="ln"><a href="feed.xml">ATOM FEED</a><span class="dots"></span><span>FEED.XML</span></div>
+  <div class="ln"><a href="rss.xml">RSS FEED</a><span class="dots"></span><span>RSS.XML</span></div>
+  <div class="ln"><a href="status.json">JSON API</a><span class="dots"></span><span>STATUS.JSON</span></div>
+  <div class="ln"><a href="#subscribe">MORE OPTIONS</a><span class="dots"></span><span>BADGE, MCP</span></div>
+  <hr />
+  <div class="barcode" id="bc" aria-hidden="true"></div>
+  <div class="c small" id="ref"></div>
+  <div class="c" style="margin-top:10px">THANK YOU FOR YOUR PATIENCE<br /><span class="small"><span id="footer-text"></span> Times in <span id="tz">local time</span>.<br />Printed by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></div>
+</main>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LBL = { ok: "OK", warn: "DEGRADED", down: "DOWN", maint: "MAINT", none: "NO DATA" };
+  const link = (id, text) => `<a href="#incident/${encodeURIComponent(id)}">${text}</a>`;
+  let S = null;
+
+  function render() {
+    const e = S.esc, up = (s) => e(String(s).toUpperCase());
+    const at = new Date(S.generatedAt);
+    $("logo").textContent = S.brand.toUpperCase();
+    $("stamp").textContent = `${S.fmt(at, { month: "2-digit", day: "2-digit", year: "numeric" })}  ${S.time(S.generatedAt)} ${S.tzLabel}  #${String(at.getTime()).slice(-6, -3)}`;
+    $("state").textContent = `*** ${S.overallLabel} ***`;
+    $("hl").textContent = S.headline === S.overallText ? S.subline.toUpperCase() : S.headline.toUpperCase();
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("items").innerHTML = S.components.map(c => `<div class="ln ${c.current === "warn" || c.current === "down" ? "bad" : ""}"><span>${up(c.name)}</span><span class="dots"></span><span>${LBL[c.current]}</span></div>`).join("");
+    $("hist").innerHTML = S.components.map(c => `<div style="margin-bottom:6px"><div class="ln small"><span>${up(c.name)}</span><span class="dots"></span><span>${c.uptime}%</span></div><div class="strip">${c.days.map(d => `<i class="${d.state}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></i>`).join("")}</div></div>`).join("");
+    $("up").textContent = S.overallUptime + "%";
+    $("n-act").textContent = S.activeCount;
+    $("n-mnt").textContent = S.maintCount;
+    $("active").innerHTML = S.actives.map(a => `<hr /><h2 class="lbl" style="color:var(--ink)">Active: ${link(a.id, up(a.title))}</h2>
+      <div class="log">${a.updates.map(u => `<div><span>${u.time}</span><span>${up(u.status)}: ${e(u.text)}</span></div>`).join("")}</div>`).join("");
+    $("inc").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<div class="ln"><span>${S.fmt(i.date, { month: "2-digit", day: "2-digit" })} ${link(i.id, up(i.title))}</span><span class="dots"></span><span>${up(i.dur)}</span></div>`).join("")
+      : `<div class="ln"><span>NO INCIDENTS</span><span class="dots"></span><span>0.00</span></div>`;
+    let seed = at.getTime() % 233280; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const bc = []; for (let i = 0; i < 60; i++) bc.push(`<i style="width:${1 + Math.floor(r() * 3)}px;margin-right:${1 + Math.floor(r() * 3)}px"></i>`);
+    $("bc").innerHTML = bc.join("");
+    $("ref").textContent = "REF " + String(at.getTime()).slice(-12);
+    $("tz").textContent = S.tzLabel;
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

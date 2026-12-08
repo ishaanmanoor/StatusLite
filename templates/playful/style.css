@@ -1,0 +1,70 @@
+/* StatusLite template: playful. */
+:root { --bg: #e9f3ff; --card: #ffffff; --ink: #1a2847; --muted: #5d6b88; --ok: #23b26d; --warn: #ffab1a; --down: #ff5a5a; --maint: #5b8cff; --empty: #dbe5f3; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: "Nunito", system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { color: var(--ink); margin: 0; font-weight: 900; letter-spacing: -0.01em; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; background: var(--card); padding: 8px 16px 8px 8px; border-radius: 999px; border: 2px solid var(--ink); }
+.brand i { width: 28px; height: 28px; border-radius: 50%; background: var(--maint); border: 2px solid var(--ink); }
+.btn { font: inherit; font-weight: 800; background: var(--warn); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 10px 20px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.btn:focus-visible, .card:focus-visible { outline: 3px solid var(--maint); outline-offset: 3px; }
+.card { background: var(--card); border: 2px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); }
+.hero { padding: 28px; display: flex; gap: 22px; align-items: center; }
+.face { width: 84px; height: 84px; border-radius: 50%; background: var(--warn); border: 2px solid var(--ink); flex: none; position: relative; animation: bob 3s ease-in-out infinite; }
+.face::before, .face::after { content: ""; position: absolute; top: 30px; width: 10px; height: 12px; background: var(--ink); border-radius: 50%; }
+.face::before { left: 24px; } .face::after { right: 24px; }
+.face span { position: absolute; left: 26px; right: 26px; bottom: 22px; height: 4px; background: var(--ink); border-radius: 4px; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .face { animation: none; } }
+.hero h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; text-wrap: balance; }
+.hero p { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.sh h2 { font-size: 24px; }
+.sh span { color: var(--muted); font-weight: 600; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.comp { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; transition: transform .15s; }
+.comp:hover { transform: rotate(-.6deg) translateY(-2px); }
+.comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.comp-top h3 { font-size: 18px; }
+.comp-top small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; }
+.pill { font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
+.dots { display: flex; gap: 3px; height: 22px; }
+.dots div { flex: 1; border-radius: 999px; }
+.foot { display: flex; justify-content: space-between; color: var(--muted); font-weight: 700; font-size: 13px; }
+.chat { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.msg { display: flex; gap: 12px; align-items: flex-end; }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--maint); border: 2px solid var(--ink); flex: none; display: grid; place-items: center; font-weight: 900; color: var(--card); font-size: 14px; }
+.bubble { background: var(--bg); border: 2px solid var(--ink); border-radius: 18px 18px 18px 4px; padding: 10px 14px; max-width: 520px; }
+.bubble b { display: block; font-size: 13px; }
+.bubble small { color: var(--muted); font-weight: 700; }
+.msg:first-child .bubble { background: #fff3db; }
+.hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hist li { padding: 14px 18px; display: flex; align-items: center; gap: 14px; border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+.hist .tag { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
+.hist .t { flex: 1; font-weight: 800; }
+.hist .t small { display: block; color: var(--muted); font-weight: 600; }
+.hist .d { font-weight: 800; color: var(--muted); white-space: nowrap; }
+footer { text-align: center; color: var(--muted); font-weight: 700; font-size: 14px; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .hero { flex-direction: column; text-align: center; } }
+
+/* StatusLite additions: links, moods, multiple incidents, dialogs. */
+:root { --sl-dlg-bg: var(--card); --sl-dlg-ink: var(--ink); }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--maint); outline-offset: 3px; border-radius: 6px; }
+a.brand, a.btn { text-decoration: none; color: var(--ink); }
+header + .sl-links { margin-top: -12px; justify-content: center; font-weight: 700; color: var(--muted); }
+header + .sl-links:empty { display: none; }
+.hero[data-s="ok"] .face { background: var(--ok); }
+.hero[data-s="down"] .face { background: var(--down); }
+.hero[data-s="maint"] .face { background: var(--maint); }
+.hero[data-s="ok"] .face span { height: 12px; background: none; border: 4px solid var(--ink); border-top: 0; border-radius: 0 0 14px 14px; bottom: 18px; }
+.hero[data-s="down"] .face span { height: 12px; background: none; border: 4px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; bottom: 16px; }
+.hero .brief { color: var(--ink); font-weight: 600; font-size: 15px; background: var(--bg); border-radius: 14px; padding: 10px 14px; margin-top: 12px; }
+.chat-head { margin: 0 0 10px; font-weight: 800; color: var(--muted); }
+.chat-head a { color: var(--ink); }
+.chat + .chat-head { margin-top: 22px; }
+.hist .t a { text-decoration: none; }
+.hist .t a:hover { text-decoration: underline; }

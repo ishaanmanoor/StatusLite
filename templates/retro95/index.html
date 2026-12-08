@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+  StatusLite template: retro95
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<main>
+  <section class="win raised" aria-labelledby="w1">
+    <div class="title"><h1 id="w1">{{TITLE}}</h1><div class="ctrls" aria-hidden="true"><span class="raised">_</span><span class="raised">□</span><span class="raised">×</span></div></div>
+    <div class="body">
+      <div class="alert" role="status" id="alert"><span class="tri" aria-hidden="true"></span><div><b id="hl">Loading status</b><span id="sl"></span></div></div>
+      <fieldset id="brief-box" hidden><legend>Summary</legend><span id="brief"></span></fieldset>
+      <fieldset><legend>Components</legend>
+        <div class="lvwrap sunken"><table class="lv"><thead><tr><th>Name</th><th class="hs">Description</th><th>Status</th><th>Uptime</th></tr></thead><tbody id="lv"></tbody></table></div>
+      </fieldset>
+      <fieldset><legend>Last 30 days</legend><div class="rows" id="rows"></div></fieldset>
+      <div class="btns"><a class="raised btn" href="#subscribe">Subscribe...</a><button class="raised" type="button" id="refresh">Refresh</button></div>
+    </div>
+    <div class="statusbar"><span id="sb1"></span><span id="sb2"></span><span class="hs" id="sb3">Ready</span></div>
+  </section>
+
+  <div id="actives"></div>
+
+  <section class="win raised" aria-labelledby="w3">
+    <div class="title"><h2 id="w3">Incident History</h2><div class="ctrls" aria-hidden="true"><span class="raised">_</span><span class="raised">×</span></div></div>
+    <div class="body"><div class="lvwrap sunken"><table class="lv"><thead><tr><th>Date</th><th>Incident</th><th class="hs">Component</th><th>Severity</th><th>Duration</th></tr></thead><tbody id="hist"></tbody></table></div></div>
+  </section>
+  <p class="desk-foot"><span id="footer-text"></span> Times in <span id="tz">local time</span>. Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a>.</p>
+</main>
+
+<div class="startmenu raised" id="startmenu" hidden>
+  <div class="side" aria-hidden="true">Status<b>95</b></div>
+  <div class="items">
+    <nav class="sl-links" id="links" aria-label="Links"></nav>
+    <a href="#subscribe">Subscribe...</a>
+    <a href="#connect">Connect an AI agent...</a>
+    <a href="status.json">status.json</a>
+  </div>
+</div>
+<footer class="taskbar raised">
+  <button class="start raised" type="button" id="start" aria-expanded="false" aria-controls="startmenu"><i aria-hidden="true"></i>Start</button>
+  <span class="task sunken" id="task1">{{TITLE}}</span>
+  <span class="task sunken hs" id="task2" hidden>Active Incident</span>
+  <span class="tray" id="clock"></span>
+</footer>
+
+<dialog id="incident-dialog" class="raised" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close raised" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const SEV = { down: "Critical", warn: "Warning", maint: "Info" };
+  const link = (id, text) => `<a href="#incident/${encodeURIComponent(id)}">${text}</a>`;
+  let S = null;
+
+  function render() {
+    const e = S.esc;
+    $("alert").dataset.s = S.overallState;
+    $("hl").textContent = S.headline + ".";
+    $("sl").textContent = S.subline;
+    $("brief-box").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("lv").innerHTML = S.components.map(c => `<tr tabindex="0"><td><span class="ico" style="background:${C[c.current]}"></span>${e(c.name)}</td><td class="hs">${e(c.note)}</td><td>${S.LABELS[c.current]}</td><td>${c.uptime}%</td></tr>`).join("");
+    $("rows").innerHTML = S.components.map(c => `<div class="row"><span>${e(c.name)}</span><div class="prog sunken">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div><span>${c.uptime}%</span></div>`).join("");
+    $("sb1").textContent = `${S.components.length} component(s)`;
+    $("sb2").textContent = `90d uptime: ${S.overallUptime}%`;
+    $("tz").textContent = S.tzLabel;
+
+    $("actives").innerHTML = S.actives.map((a, n) => `
+      <section class="win raised" aria-labelledby="w2-${n}" style="max-width:520px">
+        <div class="title"><h2 id="w2-${n}">Active Incident - ${e(a.component)}</h2><div class="ctrls" aria-hidden="true"><span class="raised">×</span></div></div>
+        <div class="body">
+          <b>${link(a.id, e(a.title))}</b>
+          <div class="lvwrap sunken"><table class="lv"><thead><tr><th>Time</th><th>Status</th><th>Details</th></tr></thead><tbody>${a.updates.map(u => `<tr tabindex="0"><td>${u.time}</td><td>${e(u.status)}</td><td style="white-space:normal">${e(u.text)}</td></tr>`).join("")}</tbody></table></div>
+        </div>
+      </section>`).join("");
+    $("task2").hidden = !S.actives.length;
+
+    $("hist").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<tr tabindex="0"><td>${S.fmt(i.date, { month: "2-digit", day: "2-digit", year: "numeric" })}</td><td>${link(i.id, e(i.title))}</td><td class="hs">${e(i.comp)}</td><td><span class="ico" style="background:${C[i.sev]}"></span>${SEV[i.sev]}</td><td>${i.dur}</td></tr>`).join("")
+      : `<tr><td colspan="5">0 object(s). No incidents in the last 90 days.</td></tr>`;
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  const tick = () => $("clock").textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  tick(); setInterval(tick, 10000);
+  $("refresh").addEventListener("click", async () => {
+    $("sb3").textContent = "Refreshing...";
+    await window.StatusLite?.refresh();
+    $("sb3").textContent = "Refreshed at " + new Date().toLocaleTimeString();
+  });
+  const menu = $("startmenu"), start = $("start");
+  const setMenu = (open) => { menu.hidden = !open; start.setAttribute("aria-expanded", String(open)); };
+  start.addEventListener("click", (ev) => { ev.stopPropagation(); setMenu(menu.hidden); });
+  document.addEventListener("click", (ev) => { if (!menu.hidden && (!menu.contains(ev.target) || ev.target.closest("a"))) setMenu(false); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") setMenu(false); });
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
