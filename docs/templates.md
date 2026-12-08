@@ -1,10 +1,10 @@
 # Status page templates
 
-StatusLite includes five complete page templates. Select one in `statuslite.config.json`:
+StatusLite includes twelve complete page templates. Select one in `statuslite.config.json`:
 
 ```json
 {
-  "site": { "title": "Acme Status", "template": "minimal" },
+  "site": { "title": "Acme Status", "template": "dashboard" },
   "monitors": [
     { "name": "Website", "url": "https://acme.com" }
   ]
@@ -15,11 +15,20 @@ StatusLite includes five complete page templates. Select one in `statuslite.conf
 |---|---|
 | `default` | Geist type on white, a status banner with 90-day uptime, open incidents and median response time, rounded cards with 90-day bars, an incident timeline and a filterable history table. Used when you set nothing. |
 | `classic` | A plain page with a solid status banner and system fonts. |
-| `minimal` | A single serif column of text, no charts. |
-| `compact` | One dense row per service with every uptime window, for pages with many services. |
-| `terminal` | Dark and monospace, for developer tools. |
+| `hosted` | The familiar hosted status page: coloured banner, 90-day bars per component and a day-by-day incident log. |
+| `minimal` | One quiet column with dotted leaders and a combined 90-day strip. Follows the visitor's light or dark setting. |
+| `terminal` | Command-line output with block-character history. |
+| `dashboard` | Dark cards with response-time sparklines and summary numbers. |
+| `heatmap` | Daily squares per service, like a contribution graph. Follows the visitor's light or dark setting. |
+| `brutalist` | Heavy borders, giant type and blocky history. |
+| `playful` | Rounded cards, friendly copy and chat-bubble updates. |
+| `retro95` | Desktop windows, list views and a taskbar. |
+| `receipt` | A printed till receipt with a barcode. |
+| `departures` | A split-flap airport board with a live clock. |
 
-Every template has a light and dark mode. `site.theme` picks the starting mode (`light` by default, or `dark` or `auto` to follow the visitor's system), and visitors can switch with the moon button.
+`default` and `classic` have a light and dark mode: `site.theme` picks the starting mode (`light` by default, or `dark` or `auto` to follow the visitor's system), and visitors can switch with the moon button. The other templates have one fixed look (`minimal` and `heatmap` follow the visitor's system setting). `default`, `classic` and `hosted` use `site.accent` for their link colour.
+
+The templates from `hosted` on draw the whole page from one object built by `templates/statusview.js`, which documents its fields. To change one, eject it and edit the `renderTemplate` function at the bottom of its `index.html`.
 
 ## Preview and list templates
 
@@ -35,7 +44,7 @@ Copy a template into your project to edit its HTML, CSS and JavaScript. With no 
 
 ```sh
 statuslite eject
-statuslite eject compact --out status-page
+statuslite eject dashboard --out status-page
 ```
 
 The destination must not already exist. Then point your config at the copied folder:
@@ -44,7 +53,7 @@ The destination must not already exist. Then point your config at the copied fol
 { "site": { "template": "status-page" } }
 ```
 
-The copied folder contains `index.html`, `style.css`, `app.js` and `favicon.svg`. Any missing optional files continue to use the shared built-in assets. The shared app script fills elements by their `id`; its supported element IDs are listed at the top of `app.js`. It dispatches a `statuslite:render` event after each data update so your script can add widgets:
+The copied folder contains `index.html`, `style.css`, `app.js`, `statusview.js` and `favicon.svg`. Any missing optional files continue to use the shared built-in assets. The shared app script fills elements by their `id`; its supported element IDs are listed at the top of `app.js`. It dispatches a `statuslite:render` event after each data update so your script can add widgets:
 
 ```js
 document.addEventListener('statuslite:render', (event) => {

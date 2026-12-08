@@ -1,64 +1,109 @@
 <!doctype html>
 <!--
   StatusLite template: minimal
-  A single column of text: no charts, no theme switch (follows the visitor's system setting).
-  Placeholders (written in double braces): TITLE DESCRIPTION URL THEME ACCENT FAVICON HEAD BOOT
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
 -->
 <html lang="en" data-theme="{{THEME}}">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{TITLE}}</title>
-  <meta name="description" content="{{DESCRIPTION}}" />
-  <meta name="generator" content="StatusLite" />
-  <link rel="icon" href="{{FAVICON}}" />
-  <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
-  <link rel="stylesheet" href="style.css" />
-  <style>:root { --accent-user: {{ACCENT}}; }</style>
-  <script>
-    (function () {
-      var t = document.documentElement.dataset.theme;
-      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.mode = t;
-    })();
-  </script>
-  {{HEAD}}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
 </head>
 <body>
-  <main id="main">
-    <header>
-      <a class="brand" href="./" id="brand">{{TITLE}}</a>
-      <h1 id="overall-title">Loading status</h1>
-      <p id="overall-sub" class="lede">Fetching the latest checks.</p>
-      <p id="brief" class="lede" hidden><span id="brief-text"></span></p>
-    </header>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><a href="./" id="brand">{{TITLE}}</a><a href="#subscribe">Subscribe</a></div>
+    <nav class="sl-links" id="links" aria-label="Links"></nav>
+    <div class="now" role="status"><h1><i aria-hidden="true" id="dot"></i><span id="headline">Loading status</span></h1><p id="subline"></p></div>
+    <p class="brief" id="brief" hidden></p>
+  </div>
 
-    <div id="active"></div>
-
-    <section aria-labelledby="services-h">
-      <h2 id="services-h">Services</h2>
-      <div id="groups"></div>
-      <p class="note">Percentages are uptime over the last 90 days.</p>
+  <main style="display:flex;flex-direction:column;gap:64px">
+    <section aria-labelledby="sys">
+      <h2 id="sys">Systems</h2>
+      <ul class="list" id="list"></ul>
+      <div class="strip" id="strip" role="img" aria-label="Combined daily status over 90 days"></div>
+      <div class="strip-foot mono"><span>90d</span><span id="avg"></span><span>today</span></div>
     </section>
 
-    <section aria-labelledby="history-h">
-      <h2 id="history-h">Past incidents</h2>
-      <div id="history"></div>
+    <section aria-labelledby="act" id="act-sec">
+      <h2 id="act">Active — <span id="act-t"></span></h2>
+      <ul class="log" id="active"></ul>
     </section>
 
-    <footer>
-      <p>Updated <time id="updated">just now</time>. <span id="footer-text"></span></p>
-      <p><span id="links"></span> <a href="feed.xml">Atom feed</a> <a href="status.json">JSON</a> <a href="#connect">Connect an AI agent</a></p>
-      <p>Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a>.</p>
-    </footer>
+    <section aria-labelledby="hist">
+      <h2 id="hist">History</h2>
+      <ul class="log" id="history"></ul>
+    </section>
   </main>
 
-  <dialog id="incident-dialog" aria-labelledby="dlg-title">
-    <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
-    <div id="dlg-body"></div>
-  </dialog>
+  <footer><span><span id="footer-text"></span> Times in <span id="tz">local time</span>. <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span><span id="checked" class="mono">updated just now</span></footer>
+</div>
 
-  <script id="sl-boot" type="application/json">{{BOOT}}</script>
-  <script src="app.js" defer></script>
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const RANK = { none: 0, ok: 1, maint: 2, warn: 3, down: 4 };
+  const link = (id, text) => `<a href="#incident/${encodeURIComponent(id)}">${text}</a>`;
+  let S = null;
+
+  function render() {
+    const e = S.esc;
+    $("dot").style.background = C[S.overallState];
+    $("headline").textContent = S.headline;
+    $("subline").textContent = S.subline;
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("tz").textContent = S.tzLabel;
+    $("avg").textContent = S.overallUptime + "% avg";
+    $("list").innerHTML = S.components.map(c =>
+      `<li><span>${e(c.name)}</span><span class="lead" aria-hidden="true"></span><span class="u mono">${c.uptime}%</span><span class="s"><i style="background:${C[c.current]}"></i>${S.LABELS[c.current]}</span></li>`).join("");
+    const strip = [];
+    for (let i = 0; i < 90; i++) {
+      const worst = S.components.map(c => c.days[i]).filter(Boolean).reduce((a, d) => RANK[d.state] > RANK[a.state] ? d : a, { state: "none" });
+      const date = S.components[0]?.days[i]?.date || S.dayDate(89 - i);
+      strip.push(`<div style="background:${C[worst.state]}" title="${S.fmt(date)}: ${S.LABELS[worst.state]}"></div>`);
+    }
+    $("strip").innerHTML = strip.join("");
+
+    $("act-sec").hidden = !S.actives.length;
+    $("act-t").innerHTML = S.actives.map(a => link(a.id, e(a.title))).join(", ");
+    $("active").innerHTML = S.actives.flatMap(a => a.updates.map(u =>
+      `<li><span class="t mono">${u.time}</span><span>${e(u.text)}</span><span class="d mono">${e(u.status.toLowerCase())}</span></li>`)).join("");
+    $("history").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<li><span class="t mono">${S.fmt(i.date, { month: "short", day: "numeric" })}</span><span>${link(i.id, e(i.title))}</span><span class="d mono">${i.dur}</span></li>`).join("")
+      : `<li><span class="t mono">90d</span><span class="d">No incidents.</span></li>`;
+    tick();
+  }
+  function tick() { if (S) $("checked").textContent = "updated " + S.ago(S.generatedAt); }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  setInterval(tick, 15000);
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

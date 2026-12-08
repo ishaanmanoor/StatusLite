@@ -223,3 +223,4 @@ kbd { padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px;
 .template-card.featured { grid-column: 1 / -1; }
 .template-card.featured iframe { height: 620px; }
 @media (max-width: 760px) { .template-grid { grid-template-columns: 1fr; } .template-card.featured iframe { height: 520px; } }
+.template-card header h2 code { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }

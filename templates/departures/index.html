@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  StatusLite template: departures
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<nav class="sl-links board-links" id="links" aria-label="Links"></nav>
+<main>
+  <section class="board" aria-labelledby="t1">
+    <div class="top"><h1 id="t1"><span id="brand-name">{{TITLE}}</span>Status Board</h1><span class="clock" id="clock" aria-label="Current local time"></span></div>
+    <div class="head" aria-hidden="true"><span class="c-time">CHECKED</span><span>SERVICE</span><span>STATUS</span><span>UPTIME</span></div>
+    <div id="rows" role="table" aria-label="Component status"></div>
+    <div class="legend" aria-hidden="true"><span><b style="color:var(--g)">ON TIME</b> operational</span><span><b style="color:var(--y)">DELAYED</b> degraded</span><span><b style="color:var(--r)">CANCELLED</b> outage</span><span><b style="color:var(--b)">BOARDING</b> maintenance</span></div>
+    <div class="ticker" role="status"><div id="tick"></div></div>
+  </section>
+
+  <section class="board" aria-labelledby="t2">
+    <div class="top"><h2 id="t2" style="font-size:1.2em">Arrivals · Past incidents</h2><a class="btn" href="#subscribe">GET ALERTS</a></div>
+    <div class="hrow head" aria-hidden="true"><span>DATE</span><span>INCIDENT</span><span class="h-sev">COMPONENT</span><span>DURATION</span></div>
+    <div id="hist"></div>
+  </section>
+</main>
+<footer><span><span id="footer-text"></span> ALL TIMES <span id="tz">LOCAL</span> · <a href="https://github.com/ishaanmanoor/StatusLite">STATUSLITE</a></span><span id="up"></span></footer>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ST = { ok: ["ON TIME", "var(--g)"], warn: ["DELAYED", "var(--y)"], down: ["CANCELLED", "var(--r)"], maint: ["BOARDING", "var(--b)"], none: ["NO DATA", "var(--dim)"] };
+  const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.%";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let S = null, animated = false;
+  const flaps = (text, n, color, animate) => `<span class="flaps" aria-label="${S.esc(text)}">${S.esc(text.toUpperCase().padEnd(n).slice(0, n)).replace(/&[a-z#0-9]+;|./g, ch => `<span class="f"${ch === " " ? "" : ` data-c="${ch}"`} style="${color ? `color:${color}` : ""}" aria-hidden="true">${!animate || ch === " " ? (ch === " " ? "&nbsp;" : ch) : "&nbsp;"}</span>`)}</span>`;
+
+  function render() {
+    const e = S.esc, up = (s) => e(String(s).toUpperCase());
+    const animate = !reduce && !animated;
+    $("brand-name").textContent = S.brand;
+    $("rows").innerHTML = S.components.map(c => {
+      const [label, col] = ST[c.current];
+      return `<div class="row" role="row"><span class="c-time" role="cell">${flaps(c.checked || "--:--", 5, "", animate)}</span><span role="cell">${flaps(c.name, 16, "", animate)}</span><span role="cell">${flaps(label, 9, col, animate)}</span><span role="cell">${flaps(c.uptime.slice(0, 5), 5, "", animate)}</span></div>`;
+    }).join("");
+    if (animate) {
+      document.querySelectorAll("#rows .f[data-c]").forEach((el, i) => {
+        const target = el.dataset.c;
+        let n = 6 + Math.floor(Math.random() * 10) + Math.floor(i / 20);
+        const iv = setInterval(() => { if (n-- > 0) el.textContent = AL[Math.floor(Math.random() * AL.length)]; else { el.innerHTML = target; clearInterval(iv); } }, 55);
+      });
+    }
+    animated = true;
+    const news = S.actives.length
+      ? S.actives.map(a => `${up(a.title)} (${up(a.component)}) SINCE ${a.started} · ` + a.updates.map(u => `${u.time} ${up(u.status)}: ${up(u.text)}`).join(" · ")).join(" · ")
+      : "ALL SERVICES RUNNING ON SCHEDULE";
+    $("tick").innerHTML = `ANNOUNCEMENT — ${news} · ${up(S.subline)}${S.brief ? ` · ${up(S.brief)}` : ""}`;
+    $("hist").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<div class="hrow"><span style="color:var(--y)">${S.fmt(i.date, { month: "short", day: "2-digit" }).toUpperCase()}</span><span><a href="#incident/${encodeURIComponent(i.id)}">${up(i.title)}</a></span><span class="h-sev" style="color:var(--dim)">${up(i.comp)}</span><span>${up(i.dur)}</span></div>`).join("")
+      : `<div class="hrow"><span style="color:var(--y)">90 DAYS</span><span>NO INCIDENTS</span><span class="h-sev"></span><span></span></div>`;
+    $("up").textContent = `NETWORK UPTIME ${S.overallUptime}% · 90 DAYS`;
+    $("tz").textContent = S.tzLabel.toUpperCase();
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  const tick = () => $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hourCycle: "h23" });
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

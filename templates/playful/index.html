@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+  StatusLite template: playful
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="./"><i aria-hidden="true"></i><span id="brand-name">{{TITLE}}</span></a><a class="btn" href="#subscribe">Keep me posted</a></header>
+  <nav class="sl-links" id="links" aria-label="Links"></nav>
+  <main style="display:flex;flex-direction:column;gap:36px">
+    <section class="card hero" role="status" id="hero"><span class="face" aria-hidden="true"><span></span></span><div><h1 id="hl">Checking on everything…</h1><p id="sl"></p><p class="brief" id="brief" hidden></p></div></section>
+
+    <section aria-labelledby="sys">
+      <div class="sh"><h2 id="sys">How everything's doing</h2><span>Last 30 days</span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section aria-labelledby="act" id="act-sec">
+      <div class="sh"><h2 id="act">What's happening now</h2></div>
+      <div id="chats"></div>
+    </section>
+
+    <section aria-labelledby="hi">
+      <div class="sh"><h2 id="hi">Recent hiccups</h2></div>
+      <ul class="hist" id="hist"></ul>
+    </section>
+  </main>
+  <footer><span id="footer-text"></span> <span id="up"></span>% uptime over 90 days · times in <span id="tz">local time</span> · made with <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></footer>
+</div>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const FRIENDLY = { ok: "All good", warn: "A bit slow", down: "Having trouble", maint: "Tune-up", none: "Warming up" };
+  const SOFT = { ok: "#dcf6e8", warn: "#fff0d1", down: "#ffe1e1", maint: "#e2eaff", none: "#eef2f8" };
+  let S = null;
+
+  function heroText() {
+    const names = (s) => S.components.filter(c => c.current === s).map(c => c.name);
+    const list = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
+    const verb = (a) => (a.length > 1 ? "are" : "is");
+    if (S.overallState === "ok") return `Everything's running smoothly!`;
+    if (S.overallState === "maint") return `Quick tune-up in progress. ${list(names("maint"))} ${verb(names("maint"))} getting some care.`;
+    if (S.overallState === "down") return names("down").length ? `Uh oh! ${list(names("down"))} ${verb(names("down"))} having trouble.` : `Uh oh! ${S.headline}.`;
+    return names("warn").length ? `Mostly good! ${list(names("warn"))} ${verb(names("warn"))} running a little slow.` : `Mostly good! ${S.headline}.`;
+  }
+
+  function render() {
+    const e = S.esc;
+    $("hero").dataset.s = S.overallState;
+    $("hl").textContent = heroText();
+    $("sl").textContent = S.overallState === "ok" ? `All ${S.components.length} services are happy and healthy.` : S.subline;
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("grid").innerHTML = S.components.map(c => `
+      <article class="card comp" tabindex="0">
+        <div class="comp-top"><div><h3>${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div><span class="pill" style="background:${SOFT[c.current]}">${FRIENDLY[c.current]}</span></div>
+        <div class="dots">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="foot"><span>30 days ago</span><span>${c.uptime}% up</span><span>Today</span></div>
+      </article>`).join("");
+    const initial = e((S.brand.trim()[0] || "S").toUpperCase());
+    $("act-sec").hidden = !S.actives.length;
+    $("chats").innerHTML = S.actives.map(a => `
+      <p class="chat-head"><a href="#incident/${encodeURIComponent(a.id)}">${e(a.title)}</a> · ${e(a.component)} · since ${a.started}</p>
+      <div class="card chat">${a.updates.map(u => `<div class="msg"><span class="av" aria-hidden="true">${initial}</span><div class="bubble"><b>${e(u.status)}</b>${e(u.text)} <small>${u.time}</small></div></div>`).join("")}</div>`).join("");
+    $("hist").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<li class="card"><span class="tag" style="background:${C[i.sev]}"></span><span class="t"><a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a><small>${e(i.comp)} · ${S.fmt(i.date, { month: "short", day: "numeric" })}</small></span><span class="d">${i.dur}</span></li>`).join("")
+      : `<li class="card"><span class="tag" style="background:var(--ok)"></span><span class="t">No hiccups in the last 90 days!<small>Nice and quiet.</small></span></li>`;
+    $("up").textContent = S.overallUptime;
+    $("tz").textContent = S.tzLabel;
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

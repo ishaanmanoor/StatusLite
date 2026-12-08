@@ -98,7 +98,7 @@ Data is kept on a separate `status-data` branch, squashed to one commit per run,
 ```
 statuslite init | validate | check | build | serve
 statuslite templates
-statuslite eject [default|minimal|compact|terminal] [--out <folder>]
+statuslite eject [template] [--out <folder>]
 statuslite mcp [--url <page> | --repo <owner/name> | --data <dir>] [--http --port 8787]
 statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 ```

@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  StatusLite template: hosted
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON ACCENT HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<style>:root { --accent-user: {{ACCENT}}; }</style>
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./"><b aria-hidden="true"></b><span id="brand-name">{{TITLE}}</span></a>
+    <nav class="sl-links" id="links" aria-label="Links"></nav>
+    <a class="btn" href="#subscribe">Subscribe to updates</a>
+  </header>
+  <main>
+    <h1 class="banner" role="status" id="banner"><span id="hl">Loading status</span> <small id="checked"></small></h1>
+    <p class="brief" id="brief" hidden></p>
+
+    <div id="actives"></div>
+
+    <section aria-label="Components">
+      <div class="components" id="components"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--ok)"></i>Operational</span>
+        <span><i style="background:var(--warn)"></i>Degraded</span>
+        <span><i style="background:var(--down)"></i>Outage</span>
+        <span><i style="background:var(--maint)"></i>Maintenance</span>
+      </div>
+    </section>
+
+    <section class="past" aria-labelledby="past-h">
+      <h2 id="past-h">Past Incidents</h2>
+      <div id="days"></div>
+    </section>
+  </main>
+</div>
+<footer class="wrap"><span><span id="footer-text"></span> Times in <span id="tz">local time</span>.</span><span><a href="feed.xml">Atom</a> · <a href="rss.xml">RSS</a> · Powered by <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></footer>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const NOW = { ok: "Operational", warn: "Degraded Performance", down: "Major Outage", maint: "Under Maintenance", none: "No Data" };
+  const BANNER = { ok: "All Systems Operational", warn: "Partial System Degradation", down: "Partial System Outage", maint: "Scheduled Maintenance" };
+  let S = null;
+
+  function comps() {
+    const span = window.innerWidth < 600 ? 30 : window.innerWidth < 800 ? 60 : 90;
+    $("components").innerHTML = S.components.map(c => `
+      <div class="comp">
+        <div class="comp-top"><span>${S.esc(c.name)}</span><span style="color:${C[c.current] === "var(--empty)" ? "var(--muted)" : C[c.current]}">${NOW[c.current]}</span></div>
+        <div class="bars">${c.days.slice(-span).map(d => `<div class="bar" style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}${d.mins ? ` (${d.mins} min)` : ""}"></div>`).join("")}</div>
+        <div class="scale"><span>${span} days ago</span><hr /><span>${c.uptime} % uptime</span><hr /><span>Today</span></div>
+      </div>`).join("");
+  }
+
+  function render() {
+    const e = S.esc;
+    $("banner").dataset.s = S.overallState;
+    $("hl").textContent = S.overallState === "down" && S.overallText === "Major outage" ? "Major System Outage" : BANNER[S.overallState];
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("tz").textContent = S.tzLabel;
+    tick();
+    $("actives").innerHTML = S.actives.map((a, n) => `
+      <section class="incident" data-s="${a.state}" aria-labelledby="inc-${n}">
+        <h2 id="inc-${n}"><a href="#incident/${encodeURIComponent(a.id)}">${e(a.title)}</a></h2>
+        <dl>${a.updates.map(u => `<div class="upd"><dt>${e(u.status)}</dt><dd>${e(u.text)}<time>${e(a.component)} · ${u.time}</time></dd></div>`).join("")}</dl>
+      </section>`).join("");
+    comps();
+    const SEVC = { down: "var(--down)", warn: "var(--warn)", maint: "var(--maint)" };
+    const days = [];
+    for (let i = 0; i < 10; i++) {
+      const list = S.incidents.filter(x => x.day === i);
+      if (i === 0 && !list.length) continue;
+      days.push(`<div class="day"><h3>${S.fmt(S.dayDate(i))}</h3>${
+        list.length ? list.map(x => `<div class="inc"><a href="#incident/${encodeURIComponent(x.id)}" style="color:${SEVC[x.sev]}">${e(x.title)}</a><p>Resolved${x.sub ? ` – ${e(x.sub.replace(/\.$/, ""))}` : ""}. Lasted ${x.dur}.</p><small>${e(x.comp)}</small></div>`).join("")
+                    : `<p>No incidents reported.</p>`}</div>`);
+    }
+    $("days").innerHTML = days.join("");
+  }
+  function tick() { if (S) $("checked").textContent = `Updated ${S.ago(S.generatedAt)}`; }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  setInterval(tick, 15000);
+  let last = 0;
+  window.addEventListener("resize", () => { const s = window.innerWidth < 600 ? 1 : window.innerWidth < 800 ? 2 : 3; if (S && s !== last) { last = s; comps(); } });
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

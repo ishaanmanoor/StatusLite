@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  StatusLite template: brutalist
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+{{HEAD}}
+</head>
+<body>
+<nav class="topnav" aria-label="Links"><div class="wrap sl-links" id="links"></div></nav>
+<div class="wrap">
+  <header class="mast"><a class="logo" href="./" id="logo">{{TITLE}}</a><a class="btn" href="#subscribe">Get alerts</a></header>
+  <main>
+    <div class="banner" role="status" id="banner"><span class="tag mono" id="tag"></span><h1 id="hl">Loading status</h1><p id="sl"></p><p class="brief" id="brief" hidden></p></div>
+
+    <section aria-labelledby="sys">
+      <div class="sh"><h2 id="sys">Systems</h2>
+        <div class="legend" aria-hidden="true"><span><i style="background:var(--ok)"></i>OK</span><span><i style="background:var(--warn)"></i>Degraded</span><span><i style="background:var(--down)"></i>Outage</span><span><i style="background:var(--maint)"></i>Maint</span></div>
+      </div>
+      <div id="comps"></div>
+    </section>
+
+    <section aria-labelledby="act" id="act-sec">
+      <div class="sh"><h2 id="act">Active incident</h2></div>
+      <div id="active"></div>
+    </section>
+
+    <section aria-labelledby="hist">
+      <div class="sh" style="border-bottom:0"><h2 id="hist">History</h2></div>
+      <div class="tw"><table><thead><tr><th>Date</th><th>Incident</th><th class="hs">Component</th><th>Severity</th><th>Duration</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<footer><div class="wrap"><span class="big">UPTIME <span id="up"></span></span><span><span id="footer-text"></span> Times in <span id="tz">local time</span> · <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></div></footer>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
+  const SEV = { down: "Outage", warn: "Degraded", maint: "Maint" };
+  const fg = (s) => (s === "maint" ? "#fff" : "#000");
+  let S = null;
+
+  function comps() {
+    const span = window.innerWidth < 680 ? 20 : 45;
+    $("comps").innerHTML = S.components.map(c => `
+      <div class="comp">
+        <div class="name"><b>${S.esc(c.name)}</b><span class="state" style="background:${C[c.current]};color:${fg(c.current)}">${S.LABELS[c.current]}</span></div>
+        <div class="hist"><div class="blocks">${c.days.slice(-span).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="hist-foot mono"><span>-${span}D</span><span>${c.uptime}%</span><span>NOW</span></div></div>
+      </div>`).join("");
+  }
+
+  function render() {
+    const e = S.esc;
+    const words = S.brand.trim().split(/\s+/);
+    const logo = words.length > 1 ? `${e(words.slice(0, -1).join(" "))}/<span>${e(words.at(-1))}</span>` : `${e(S.brand)}/<span>STATUS</span>`;
+    const len = (words.length > 1 ? S.brand.length : S.brand.length + 7) || 1;
+    $("logo").innerHTML = logo;
+    $("logo").style.fontSize = `clamp(36px, ${Math.min(11, 130 / len).toFixed(1)}vw, ${Math.min(120, Math.round(1500 / len))}px)`;
+    $("tag").textContent = S.overallLabel;
+    $("banner").dataset.s = S.overallState;
+    $("hl").textContent = S.headline;
+    $("sl").textContent = S.subline;
+    $("brief").hidden = !S.brief;
+    $("brief").textContent = S.brief;
+    $("up").textContent = S.overallUptime + "%";
+    $("tz").textContent = S.tzLabel;
+    comps();
+
+    $("act-sec").hidden = !S.actives.length;
+    $("act").textContent = S.actives.length > 1 ? "Active incidents" : "Active incident";
+    $("active").innerHTML = S.actives.map(a => `
+      <div class="act-head"><a href="#incident/${encodeURIComponent(a.id)}">${e(a.title)}</a><span class="mono">${e(a.component.toUpperCase())} · SINCE ${a.started}</span></div>
+      <div class="active">${a.updates.map(u => `<div><b>${e(u.status)}</b><span class="t mono">${u.time}</span><p>${e(u.text)}</p></div>`).join("")}</div>`).join("");
+
+    $("rows").innerHTML = S.incidents.length
+      ? S.incidents.map(i => `<tr><td class="mono">${S.fmt(i.date, { month: "short", day: "2-digit" }).toUpperCase()}</td><td class="big"><a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a></td><td class="hs">${e(i.comp)}</td><td><span class="sev" style="background:${C[i.sev]};color:${fg(i.sev)}">${SEV[i.sev]}</span></td><td class="mono">${i.dur}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="big">Nothing broke in 90 days.</td></tr>`;
+  }
+
+  window.renderTemplate = (next) => { S = next; render(); };
+  let m = window.innerWidth < 680;
+  window.addEventListener("resize", () => { const n = window.innerWidth < 680; if (S && n !== m) { m = n; comps(); } });
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
