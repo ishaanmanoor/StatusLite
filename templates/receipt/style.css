@@ -44,3 +44,7 @@ a:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
 .table-links { justify-content: center; max-width: 400px; margin: -12px auto 24px; color: #c8ccd0; }
 .table-links:empty { display: none; }
 html #incident-dialog { border-radius: 0; border: 0; font-family: "Courier Prime", "Courier New", monospace; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--paper); --sl-tip-ink: var(--ink); --sl-tip-border: 1px dashed var(--ink); --sl-tip-radius: 0; --sl-tip-font: "Courier Prime", "Courier New", monospace; }
+.strip i[data-tip]:hover { filter: none; outline: 1px solid var(--ink); }

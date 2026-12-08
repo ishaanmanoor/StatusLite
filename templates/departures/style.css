@@ -44,3 +44,8 @@ a.btn:hover { background: var(--y); color: var(--bg); }
 .board-links a:hover { color: var(--y); opacity: 1; text-decoration: none; }
 html #incident-dialog { border-radius: 6px; border-color: #333; font-family: "Chivo Mono", ui-monospace, monospace; font-size: 14px; }
 .row > span, .hrow > span { min-width: 0; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--y); --sl-tip-ink: var(--bg); --sl-tip-radius: 3px; --sl-tip-font: "Chivo Mono", ui-monospace, monospace; }
+.sl-tip { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.row[data-tip]:hover { filter: none; background: #1a1a1a; }

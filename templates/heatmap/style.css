@@ -69,3 +69,6 @@ header .sl-links a:hover { color: var(--ink); }
 .act-title { margin: 0 0 8px; font-weight: 600; }
 .act-title span { color: var(--muted); font-weight: 400; }
 .act + .act-title { margin-top: 16px; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: var(--ink); --sl-tip-ink: var(--bg); --sl-tip-radius: 6px; }

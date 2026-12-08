@@ -82,7 +82,7 @@
     $("grid").innerHTML = S.components.map(c => `
       <article class="card comp" tabindex="0">
         <div class="comp-top"><div><h3>${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div><span class="pill" style="background:${SOFT[c.current]}">${FRIENDLY[c.current]}</span></div>
-        <div class="dots">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}"></div>`).join("")}</div>
+        <div class="dots">${c.days.slice(-30).map(d => `<div style="background:${C[d.state]}" ${S.tip(d, c.name)}></div>`).join("")}</div>
         <div class="foot"><span>30 days ago</span><span>${c.uptime}% up</span><span>Today</span></div>
       </article>`).join("");
     const initial = e((S.brand.trim()[0] || "S").toUpperCase());

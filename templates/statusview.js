@@ -23,8 +23,14 @@
  *                    updates: [{ status, time, text }] }  (newest update first),
  *   actives: [ ...every open incident or maintenance, same shape ],
  *   incidents: [{ id, title, sub, comp, sev: down|warn|maint, day, dur, date, url }],
- *   LABELS, fmt(date, opts), time(iso), ago(iso), dayDate(n), today, esc(s)
+ *   LABELS, fmt(date, opts), time(iso), ago(iso), dayDate(n), today, esc(s),
+ *   tip(day, name)  -> ' data-tip="..."' hover text for one day bar,
+ *   tipAll(i)       -> the same for day i (oldest first) across every service
  * }
+ *
+ * Any element with a data-tip attribute gets the shared hover tooltip (.sl-tip);
+ * the first line is shown in bold. Theme it with --sl-tip-bg, --sl-tip-ink,
+ * --sl-tip-border, --sl-tip-radius, --sl-tip-font and --sl-tip-shadow.
  */
 (() => {
   const bootEl = document.getElementById('sl-boot');
@@ -110,7 +116,7 @@
       days: (m.days || []).map((d) => {
         const state = STATE[d.status] || 'none';
         const lost = d.uptime == null ? 0 : Math.round(((100 - d.uptime) / 100) * 1440);
-        return { date: new Date(`${d.date}T12:00:00`), state, mins: state === 'warn' || state === 'down' ? lost : 0, uptime: d.uptime, avgMs: d.avgMs ?? null };
+        return { date: new Date(`${d.date}T12:00:00`), state, mins: state === 'warn' || state === 'down' ? lost : 0, uptime: d.uptime, avgMs: d.avgMs ?? null, down: d.down || 0, degraded: d.degraded || 0 };
       }),
     };
   }
@@ -167,7 +173,33 @@
         url: i.url || '',
       }));
 
+    // Hover text for one day bar, as a data-tip attribute (newlines become lines).
+    const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+    const longDate = (d) => fmt(d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const dayLines = (d) => {
+      if (d.state === 'none') return ['No data'];
+      const lines = [`${LABELS[d.state]}${d.uptime != null ? ` · ${+d.uptime.toFixed(2)}% uptime` : ''}`];
+      if (d.avgMs != null) lines.push(`${d.avgMs} ms average`);
+      if (d.down) lines.push(plural(d.down, 'failed check'));
+      if (d.degraded) lines.push(plural(d.degraded, 'slow check'));
+      return lines;
+    };
+    const tipAttr = (lines) => ` data-tip="${esc(lines.join('\n'))}"`;
+    const tip = (d, name) => (d ? tipAttr([longDate(d.date), ...(name ? [name] : []), ...dayLines(d)]) : '');
+    // For a bar that combines every service on day i (oldest first).
+    const RANK = { none: 0, ok: 1, maint: 2, warn: 3, down: 4 };
+    const tipAll = (i) => {
+      const date = components[0]?.days[i]?.date || dayDate(89 - i);
+      const hit = components.map((c) => ({ c, d: c.days[i] })).filter((x) => x.d && RANK[x.d.state] > 1).sort((a, b) => RANK[b.d.state] - RANK[a.d.state]);
+      const lines = hit.length
+        ? hit.map(({ c, d }) => `${c.name}: ${LABELS[d.state]}${d.down ? ` (${plural(d.down, 'failed check')})` : ''}`)
+        : [components.some((c) => c.days[i]?.state === 'ok') ? 'All systems operational' : 'No data'];
+      return tipAttr([longDate(date), ...lines]);
+    };
+
     return {
+      tip,
+      tipAll,
       brand: boot.site.title,
       footer: boot.site.footer || '',
       generatedAt: data.generatedAt,
@@ -199,6 +231,12 @@
   // can restyle them; set --sl-dlg-bg / --sl-dlg-ink for dark pages.
   const css = document.createElement('style');
   css.textContent = `
+.sl-tip{position:fixed;z-index:1000;pointer-events:none;max-width:260px;padding:8px 11px;border-radius:var(--sl-tip-radius,8px);background:var(--sl-tip-bg,#16181d);color:var(--sl-tip-ink,#f4f5f7);border:var(--sl-tip-border,0);font-family:var(--sl-tip-font,inherit);font-size:12.5px;line-height:1.5;box-shadow:var(--sl-tip-shadow,0 8px 24px rgba(0,0,0,.28));text-align:left;white-space:normal}
+.sl-tip[hidden]{display:none}
+.sl-tip b{display:block;font-weight:700;margin-bottom:2px}
+[data-tip]{cursor:default}
+[data-tip]:hover{filter:brightness(1.18) saturate(1.1)}`;
+  css.textContent += `
 :where(.sl-links){display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
 :where(.sl-links a){color:inherit;opacity:.78;text-decoration:none}
 :where(.sl-links a:hover){opacity:1;text-decoration:underline}
@@ -223,6 +261,44 @@
 #incident-dialog .sub-list a{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.25);text-decoration:none}
 #incident-dialog .sub-list span{opacity:.6;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}`;
   document.head.appendChild(css);
+
+  // One tooltip for every [data-tip] element: hover with a mouse, tap on touch screens.
+  const tipEl = document.createElement('div');
+  tipEl.className = 'sl-tip';
+  tipEl.setAttribute('role', 'tooltip');
+  tipEl.hidden = true;
+  let tipFor = null;
+  function showTip(el) {
+    if (!tipEl.isConnected) document.body.appendChild(tipEl);
+    const [head, ...rest] = (el.dataset.tip || '').split('\n');
+    const b = document.createElement('b');
+    b.textContent = head;
+    tipEl.replaceChildren(b, ...rest.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    tipEl.hidden = false;
+    tipFor = el;
+    const r = el.getBoundingClientRect();
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = `${Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)}px`;
+    tipEl.style.top = `${r.top - h - 8 >= 8 ? r.top - h - 8 : Math.min(r.bottom + 8, innerHeight - h - 8)}px`;
+  }
+  const hideTip = () => {
+    tipEl.hidden = true;
+    tipFor = null;
+  };
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest?.('[data-tip]');
+    if (el) showTip(el);
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest?.('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) hideTip();
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.('[data-tip]');
+    if (el && el !== tipFor) showTip(el);
+    else if (!el) hideTip();
+  });
+  addEventListener('scroll', hideTip, { passive: true });
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && hideTip());
 
   const draw = (data) => {
     if (typeof window.renderTemplate === 'function' && data?.monitors) window.renderTemplate(view(data));

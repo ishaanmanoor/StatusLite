@@ -65,3 +65,7 @@ header .sl-links a:hover { color: var(--ink); }
 .incident h2 a:hover { text-decoration: underline; }
 .incident[data-s="down"] h2 { background: #fdecec; color: var(--down); }
 .incident[data-s="maint"] h2 { background: #eaf2fe; color: var(--maint); }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: #fff; --sl-tip-ink: var(--ink); --sl-tip-border: 1px solid var(--line); --sl-tip-radius: 4px; --sl-tip-shadow: 0 6px 20px rgba(0,0,0,.14); }
+.bar[data-tip]:hover { filter: none; opacity: .7; }

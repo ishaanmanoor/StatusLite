@@ -130,10 +130,12 @@ export function dailyBars(h, days = 90, now = Date.now(), tz = 'UTC') {
     }
     const counted = d.n - (d.mnt || 0);
     const up = counted ? (d.up + d.deg) / counted : 1;
+    // Like a status bar: each day shows the worst thing detected that day.
+    // Any failed check (an outage) makes the bar red, any slow one amber.
     let status = 'up';
-    if (d.down && up < 0.97) status = 'down';
-    else if (d.down || d.deg / d.n > 0.2) status = 'degraded';
-    else if (d.mnt && !d.up && !d.deg) status = 'maintenance';
+    if (d.down) status = 'down';
+    else if (d.deg) status = 'degraded';
+    else if (d.mnt) status = 'maintenance';
     out.push({
       date: k,
       uptime: Math.round(up * 100000) / 1000,

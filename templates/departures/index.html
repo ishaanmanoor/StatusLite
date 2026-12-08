@@ -63,7 +63,9 @@
     $("brand-name").textContent = S.brand;
     $("rows").innerHTML = S.components.map(c => {
       const [label, col] = ST[c.current];
-      return `<div class="row" role="row"><span class="c-time" role="cell">${flaps(c.checked || "--:--", 5, "", animate)}</span><span role="cell">${flaps(c.name, 16, "", animate)}</span><span role="cell">${flaps(label, 9, col, animate)}</span><span role="cell">${flaps(c.uptime.slice(0, 5), 5, "", animate)}</span></div>`;
+      const today = c.days.at(-1);
+      const tip = [c.name, S.LABELS[c.current], `${c.uptime}% uptime over 90 days`, c.latencyNow ? `${c.latencyNow} ms last response` : "", c.checked ? `Last checked ${c.checked}` : "", today?.down ? `${today.down} failed check${today.down > 1 ? "s" : ""} today` : ""].filter(Boolean).join("\n");
+      return `<div class="row" role="row" data-tip="${e(tip)}"><span class="c-time" role="cell">${flaps(c.checked || "--:--", 5, "", animate)}</span><span role="cell">${flaps(c.name, 16, "", animate)}</span><span role="cell">${flaps(label, 9, col, animate)}</span><span role="cell">${flaps(c.uptime.slice(0, 5), 5, "", animate)}</span></div>`;
     }).join("");
     if (animate) {
       document.querySelectorAll("#rows .f[data-c]").forEach((el, i) => {

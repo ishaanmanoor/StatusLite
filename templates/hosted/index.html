@@ -74,7 +74,7 @@
     $("components").innerHTML = S.components.map(c => `
       <div class="comp">
         <div class="comp-top"><span>${S.esc(c.name)}</span><span style="color:${C[c.current] === "var(--empty)" ? "var(--muted)" : C[c.current]}">${NOW[c.current]}</span></div>
-        <div class="bars">${c.days.slice(-span).map(d => `<div class="bar" style="background:${C[d.state]}" title="${S.fmt(d.date)}: ${S.LABELS[d.state]}${d.mins ? ` (${d.mins} min)` : ""}"></div>`).join("")}</div>
+        <div class="bars">${c.days.slice(-span).map(d => `<div class="bar" style="background:${C[d.state]}" ${S.tip(d, c.name)}></div>`).join("")}</div>
         <div class="scale"><span>${span} days ago</span><hr /><span>${c.uptime} % uptime</span><hr /><span>Today</span></div>
       </div>`).join("");
   }

@@ -68,3 +68,6 @@ a.sub:hover { text-decoration: none; filter: brightness(1.1); }
 .empty { margin: 0; padding: 16px; color: var(--muted); }
 .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; padding-top: 4px; }
 .foot a { text-decoration: underline; }
+
+/* Hover tooltip (statusview.js). */
+:root { --sl-tip-bg: #1a222b; --sl-tip-ink: var(--ink); --sl-tip-border: 1px solid var(--line); --sl-tip-shadow: 0 10px 30px rgba(0,0,0,.5); }
