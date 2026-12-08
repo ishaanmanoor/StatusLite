@@ -84,8 +84,14 @@ test('store: uptime and daily bars', () => {
   assert.equal(uptime(h, 1, now), 99);
   const bars = dailyBars(h, 90, now);
   assert.equal(bars.length, 90);
-  assert.equal(bars.at(-1).status, 'degraded');
+  assert.equal(bars.at(-1).status, 'down', 'one outage in a day turns that day red');
   assert.equal(bars[0].status, 'nodata');
+  s.record('y', { status: 'up', ms: 100 }, now - 60000);
+  s.record('y', { status: 'degraded', ms: 4000 }, now);
+  assert.equal(dailyBars(s.history('y'), 1, now)[0].status, 'degraded', 'a slow check turns the day amber');
+  s.record('z', { status: 'up', ms: 100 }, now - 60000);
+  s.record('z', { status: 'maintenance' }, now);
+  assert.equal(dailyBars(s.history('z'), 1, now)[0].status, 'maintenance');
   s.flush();
   assert.ok(fs.existsSync(path.join(s.dir, 'history', 'x.json')));
 });
