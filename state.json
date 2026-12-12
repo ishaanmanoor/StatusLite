@@ -1,0 +1,68 @@
+{
+ "monitors": {
+  "cloudflare-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 10,
+   "error": null
+  },
+  "google-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 12,
+   "error": null
+  },
+  "example": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 54,
+   "error": null,
+   "sslDaysLeft": 72
+  },
+  "npm": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 50,
+   "error": null,
+   "sslDaysLeft": 39
+  },
+  "wikipedia": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 173,
+   "error": null,
+   "sslDaysLeft": 81
+  },
+  "github-api": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 91,
+   "error": null,
+   "sslDaysLeft": 44
+  },
+  "github": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 42,
+   "error": null,
+   "sslDaysLeft": 46
+  },
+  "pypi": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797073209200,
+   "ms": 363,
+   "error": null,
+   "sslDaysLeft": 47
+  }
+ },
+ "incidents": [],
+ "ai": {}
+}
