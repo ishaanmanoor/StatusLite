@@ -1,0 +1,96 @@
+{
+ "monitors": {
+  "cloudflare-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 10,
+   "error": null
+  },
+  "google-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 13,
+   "error": null
+  },
+  "example": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 60,
+   "error": null,
+   "sslDaysLeft": 65
+  },
+  "npm": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 120,
+   "error": null,
+   "sslDaysLeft": 31
+  },
+  "wikipedia": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 65,
+   "error": null,
+   "sslDaysLeft": 73
+  },
+  "github-api": {
+   "status": "up",
+   "since": 1797644173928,
+   "lastCheck": 1797712034301,
+   "ms": 13,
+   "error": null,
+   "sslDaysLeft": 37
+  },
+  "github": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 64,
+   "error": null,
+   "sslDaysLeft": 39
+  },
+  "pypi": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1797712034301,
+   "ms": 409,
+   "error": null,
+   "sslDaysLeft": 194
+  }
+ },
+ "incidents": [
+  {
+   "id": "auto-github-api-1797633101107",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-18T22:31:41.107Z",
+   "end": "2026-12-19T01:36:14.358Z",
+   "error": "HTTP 403",
+   "issue": 21
+  },
+  {
+   "id": "auto-github-api-1797578587784",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-18T07:23:07.784Z",
+   "end": "2026-12-18T14:10:34.948Z",
+   "error": "HTTP 403",
+   "issue": 20
+  },
+  {
+   "id": "auto-github-api-1797450355203",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-16T19:45:55.203Z",
+   "end": "2026-12-17T01:08:05.802Z",
+   "error": "HTTP 403",
+   "issue": 19
+  }
+ ],
+ "ai": {}
+}
