@@ -1,0 +1,114 @@
+{
+ "monitors": {
+  "cloudflare-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 16,
+   "error": null
+  },
+  "google-dns": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 16,
+   "error": null
+  },
+  "example": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 72,
+   "error": null,
+   "sslDaysLeft": 58
+  },
+  "npm": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 115,
+   "error": null,
+   "sslDaysLeft": 54
+  },
+  "wikipedia": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 116,
+   "error": null,
+   "sslDaysLeft": 67
+  },
+  "github-api": {
+   "status": "up",
+   "since": 1798210398028,
+   "lastCheck": 1798291044437,
+   "ms": 42,
+   "error": null,
+   "sslDaysLeft": 89
+  },
+  "github": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 166,
+   "error": null,
+   "sslDaysLeft": 32
+  },
+  "pypi": {
+   "status": "up",
+   "since": 1796591140743,
+   "lastCheck": 1798291044437,
+   "ms": 368,
+   "error": null,
+   "sslDaysLeft": 187
+  }
+ },
+ "incidents": [
+  {
+   "id": "auto-github-api-1798183056559",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-25T07:17:36.559Z",
+   "end": "2026-12-25T14:53:18.499Z",
+   "error": "Timed out after 10000 ms",
+   "issue": 24
+  },
+  {
+   "id": "auto-github-api-1797775035834",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-20T13:57:15.834Z",
+   "end": "2026-12-20T18:11:01.945Z",
+   "error": "HTTP 403",
+   "issue": 23
+  },
+  {
+   "id": "auto-github-api-1797633101107",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-18T22:31:41.107Z",
+   "end": "2026-12-19T01:36:14.358Z",
+   "error": "HTTP 403",
+   "issue": 21
+  },
+  {
+   "id": "auto-github-api-1797578587784",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-18T07:23:07.784Z",
+   "end": "2026-12-18T14:10:34.948Z",
+   "error": "HTTP 403",
+   "issue": 20
+  },
+  {
+   "id": "auto-github-api-1797450355203",
+   "monitor": "github-api",
+   "title": "GitHub API outage",
+   "start": "2026-12-16T19:45:55.203Z",
+   "end": "2026-12-17T01:08:05.802Z",
+   "error": "HTTP 403",
+   "issue": 19
+  }
+ ],
+ "ai": {}
+}
