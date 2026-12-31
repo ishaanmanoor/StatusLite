@@ -71,10 +71,12 @@ Bump `version` in `package.json`, merge, then tag: `git tag v1.1.0 && git push u
 
 Projects run the action from the `v1` tag, so nothing on `main` reaches them until that tag moves.
 
-1. Update the version in `package.json`, `package-lock.json` and `src/mcp.js`, and merge it.
-2. Publish a release with a new tag such as `v1.2.0`.
+1. Run `npm version minor --no-git-tag-version` (or `patch`), and merge it.
+2. Publish a release with the matching tag, such as `v1.2.0`. The tag also publishes the npm package and the Docker image.
 3. Move `v1` to it. Only admins can:
 
 ```bash
 git fetch --tags --force && git tag -f v1 v1.2.0^{} && git push -f origin refs/tags/v1
 ```
+
+The npm package has to exist before npm can trust the workflow, so the first version is published by hand with `npm login` and `npm publish`. After that, add a Trusted Publisher in the package's settings on npmjs.com: GitHub Actions, `ishaanmanoor/StatusLite`, workflow `publish.yml`.

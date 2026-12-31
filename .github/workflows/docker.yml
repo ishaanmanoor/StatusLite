@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths: [Dockerfile, package.json, package-lock.json, 'bin/**', 'src/**', 'templates/**', 'schema/**', 'examples/**']
-    tags: ['v*']
+    tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions:

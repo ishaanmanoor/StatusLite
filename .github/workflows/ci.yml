@@ -25,6 +25,15 @@ jobs:
         run: node bin/statuslite.js validate
       - name: Tests
         run: npm test
+      - name: Install the package the way npm users get it
+        run: |
+          npm pack --silent --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user" && git init -q
+          npm install --silent --prefix "$RUNNER_TEMP/tool" "$RUNNER_TEMP"/statuslite-*.tgz
+          "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" setup https://example.com
+          "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" validate --config statuslite/statuslite.config.json
+          "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" build --config statuslite/statuslite.config.json --out page
+          test -f page/index.html
       - name: Build smoke test
         run: |
           node bin/statuslite.js build --data .ci-data --out .ci-dist

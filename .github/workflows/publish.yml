@@ -1,0 +1,44 @@
+# Publishes the package to npm when a version tag such as v1.2.0 is pushed, unless
+# that version is already there. npm trusts this workflow by its file name (set under
+# the package's Trusted Publisher settings), so there's no token to keep.
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish-npm
+
+jobs:
+  publish:
+    if: github.repository == 'ishaanmanoor/StatusLite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # how npm knows it's this workflow
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Publish
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but package.json says $VERSION."
+            exit 1
+          fi
+          if [ -n "$(npm view "statuslite@$VERSION" version 2>/dev/null)" ]; then
+            echo "statuslite@$VERSION is already on npm"
+          else
+            npm publish --ignore-scripts
+          fi
