@@ -1,6 +1,6 @@
 # Status page templates
 
-StatusLite includes twelve complete page templates. Select one in `statuslite.config.json`:
+StatusLite includes eight complete page templates. Select one in `statuslite.config.json`:
 
 ```json
 {
@@ -13,24 +13,22 @@ StatusLite includes twelve complete page templates. Select one in `statuslite.co
 
 | Template | What it looks like |
 |---|---|
-| `default` | Geist type on white, a status banner with 90-day uptime, open incidents and median response time, rounded cards with 90-day bars, an incident timeline and a filterable history table. Used when you set nothing. |
+| `default` | The top of the page takes the colour of the current state. Below it, one line per service with daily bars and response times, then a filterable history table. Used when you set nothing. |
 | `classic` | A plain page with a solid status banner and system fonts. |
-| `hosted` | The familiar hosted status page: coloured banner, 90-day bars per component and a day-by-day incident log. |
-| `minimal` | One quiet column with dotted leaders and a combined 90-day strip. Follows the visitor's light or dark setting. |
-| `terminal` | Command-line output with block-character history. |
-| `dashboard` | Dark cards with response-time sparklines and summary numbers. |
-| `heatmap` | Daily squares per service, like a contribution graph. Follows the visitor's light or dark setting. |
-| `brutalist` | Heavy borders, giant type and blocky history. |
-| `playful` | Rounded cards, friendly copy and chat-bubble updates. |
-| `retro95` | Desktop windows, list views and a taskbar. |
-| `receipt` | A printed till receipt with a barcode. |
-| `departures` | A split-flap airport board with a live clock. |
+| `hosted` | The familiar hosted status page, with a coloured banner and a daily incident log. |
+| `minimal` | One narrow column with a combined history strip. Follows the visitor's light or dark setting. |
+| `dashboard` | For a screen on the office wall. Tiles stay dark while things work, then the broken one fills with colour and moves to the front. |
+| `heatmap` | A month calendar coloured by the worst thing that happened each day. Pick a service to see only its days. |
+| `table` | A sortable, searchable table for people with a lot of services. |
+| `journal` | The history written out as dated entries, with quiet stretches summed up in a line. |
 
-`default` and `classic` have a light and dark mode: `site.theme` picks the starting mode (`light` by default, or `dark` or `auto` to follow the visitor's system), and visitors can switch with the moon button. The other templates have one fixed look (`minimal` and `heatmap` follow the visitor's system setting). `default`, `classic` and `hosted` use `site.accent` for their link colour.
+The `terminal`, `brutalist`, `playful`, `retro95`, `receipt` and `departures` designs were removed. A config that still names one is built with `default`.
+
+`default` and `classic` have a light and dark mode: `site.theme` picks the starting mode (`light` by default, or `dark` or `auto` to follow the visitor's system), and visitors can switch with the moon button. The other templates have one fixed look (`minimal`, `heatmap` and `journal` follow the visitor's system setting). `default`, `classic` and `hosted` use `site.accent` for their link colour.
 
 The templates from `hosted` on draw the whole page from one object built by `templates/statusview.js`, which documents its fields. To change one, eject it and edit the `renderTemplate` function at the bottom of its `index.html`.
 
-Hovering (or tapping) any daily bar shows that day's status, uptime, average response time and failed or slow checks. In the newer templates any element with a `data-tip` attribute gets this tooltip; restyle it with the `--sl-tip-bg`, `--sl-tip-ink`, `--sl-tip-border`, `--sl-tip-radius`, `--sl-tip-font` and `--sl-tip-shadow` CSS variables.
+Daily bars go back to your first check, up to 90 days (30 on small screens). Hovering (or tapping) one shows that day's status, uptime, average response time and failed or slow checks. In the newer templates any element with a `data-tip` attribute gets this tooltip; restyle it with the `--sl-tip-bg`, `--sl-tip-ink`, `--sl-tip-border`, `--sl-tip-radius`, `--sl-tip-font` and `--sl-tip-shadow` CSS variables.
 
 ## Preview and list templates
 
@@ -88,9 +86,9 @@ The default app script looks for the IDs documented in `templates/app.js`. Templ
 
 ## Change the default design
 
-The default template loads the Geist and Geist Mono fonts from Google Fonts. To use system fonts instead, eject it and delete the three `fonts.googleapis.com` / `fonts.gstatic.com` lines from `index.html`; the CSS falls back to the system font stack.
+The default template loads Inter from Google Fonts and Satoshi from Fontshare. To use system fonts instead, eject it and delete the `fonts.gstatic.com`, `fonts.googleapis.com` and `api.fontshare.com` lines from `index.html`; the CSS falls back to the system font stack.
 
-Its colours are CSS variables at the top of `style.css` (`--ink`, `--ok`, `--warn`, `--down`, `--maint`, `--line`, `--soft`), with a matching set under `[data-mode='dark']`. Override any of them from `site.css` without ejecting:
+Its colours are CSS variables at the top of `style.css` (`--ink`, `--ok`, `--warn`, `--down`, `--maint`, `--line`, `--soft`, and `--band-ok`, `--band-warn`, `--band-down`, `--band-maint` for the top of the page), with a matching set under `[data-mode='dark']`. Override any of them from `site.css` without ejecting:
 
 ```css
 :root { --ink: #111827; --ok: #059669; --radius: 10px; }

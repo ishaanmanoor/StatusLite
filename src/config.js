@@ -3,7 +3,9 @@ import path from 'node:path';
 import { validTimeZone } from './store.js';
 
 /** Templates shipped in templates/<name>/. */
-export const BUILTIN_TEMPLATES = ['default', 'classic', 'hosted', 'minimal', 'terminal', 'dashboard', 'heatmap', 'brutalist', 'playful', 'retro95', 'receipt', 'departures'];
+export const BUILTIN_TEMPLATES = ['default', 'classic', 'hosted', 'minimal', 'dashboard', 'heatmap', 'table', 'journal'];
+// Removed designs. Pages that still name one are built with the default template.
+export const RETIRED_TEMPLATES = ['terminal', 'brutalist', 'playful', 'retro95', 'receipt', 'departures'];
 
 export const DEFAULTS = {
   timezone: 'UTC',
@@ -136,7 +138,7 @@ export function normalizeConfig(raw, env = buildEnv()) {
   if (!['auto', 'light', 'dark'].includes(cfg.site.theme)) errors.push('site.theme: use auto, light or dark');
   if (cfg.site.accent && !/^#[0-9a-f]{3,8}$/i.test(cfg.site.accent)) errors.push('site.accent: use a hex colour such as #2557c4, or leave it empty for the template default');
   const tpl = cfg.site.template || 'default';
-  if (!BUILTIN_TEMPLATES.includes(tpl) && !fs.existsSync(path.join(path.resolve(tpl), 'index.html'))) {
+  if (![...BUILTIN_TEMPLATES, ...RETIRED_TEMPLATES].includes(tpl) && !fs.existsSync(path.join(path.resolve(tpl), 'index.html'))) {
     errors.push(`site.template: "${tpl}" is not one of ${BUILTIN_TEMPLATES.join(', ')} and is not a folder with an index.html (run "statuslite eject" to create one)`);
   }
   if (cfg.site.css && !fs.existsSync(path.resolve(cfg.site.css))) errors.push(`site.css: file not found: ${cfg.site.css}`);

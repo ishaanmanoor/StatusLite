@@ -1,7 +1,7 @@
 /*
  * StatusLite view adapter. Vanilla JS, no build step.
  *
- * The gallery templates (dashboard, brutalist, retro95, ...) draw the page
+ * The gallery templates (dashboard, table, journal, ...) draw the page
  * themselves from one simple object instead of filling element ids. This file
  * turns the status document into that object and hands it to the template:
  *
@@ -23,6 +23,8 @@
  *                    updates: [{ status, time, text }] }  (newest update first),
  *   actives: [ ...every open incident or maintenance, same shape ],
  *   incidents: [{ id, title, sub, comp, sev: down|warn|maint, day, dur, date, url }],
+ *   span: days since the first check (30 to 90), so bars do not start with empty months,
+ *   firstDay: how many days ago the first check ran,
  *   LABELS, fmt(date, opts), time(iso), ago(iso), dayDate(n), today, esc(s),
  *   tip(day, name)  -> ' data-tip="..."' hover text for one day bar,
  *   tipAll(i)       -> the same for day i (oldest first) across every service
@@ -197,7 +199,13 @@
       return tipAttr([longDate(date), ...lines]);
     };
 
+    // Days worth drawing: back to the first check, 30 at least. Use c.days.slice(-S.span).
+    const history = Math.max(1, ...components.map((c) => c.days.length - c.days.findIndex((d) => d.state !== 'none')).filter((n) => n <= 90));
+    const span = Math.max(30, history);
+
     return {
+      span,
+      firstDay: history - 1,
       tip,
       tipAll,
       brand: boot.site.title,

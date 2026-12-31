@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  StatusLite template: table
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON ACCENT HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<style>:root { --accent-user: {{ACCENT}}; }</style>
+{{HEAD}}
+</head>
+<body>
+<div class="band" id="band"><div class="wrap">
+  <header><a href="./" id="brand"><span id="brand-name">{{TITLE}}</span></a><nav class="sl-links" id="links" aria-label="Links"></nav></header>
+  <div role="status"><h1 id="headline">Loading status</h1><p id="subline"></p></div>
+</div></div>
+<main class="wrap">
+  <div class="tools"><label for="find">Find a service</label><input id="find" type="search" autocomplete="off" /></div>
+  <div class="scroll" tabindex="0"><table>
+    <thead><tr id="cols"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <h2>Incidents</h2>
+  <div class="scroll" tabindex="0"><table class="inc">
+    <thead><tr><th>Started</th><th>What happened</th><th>Service</th><th class="n">Lasted</th></tr></thead>
+    <tbody id="inc"></tbody>
+  </table></div>
+</main>
+<div class="wrap"><footer><span><span id="footer-text"></span> Times in <span id="tz">local time</span>.</span><span><a href="#subscribe">Subscribe</a> <a href="https://github.com/ishaanmanoor/StatusLite">Powered by StatusLite</a></span></footer></div>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RANK = { down: 0, warn: 1, maint: 2, none: 3, ok: 4 };
+  const COLS = [
+    ["Service", (a, b) => a.name.localeCompare(b.name)],
+    ["Status", (a, b) => RANK[a.current] - RANK[b.current]],
+    ["History"],
+    ["Uptime", (a, b) => (a.uptimeNum ?? 101) - (b.uptimeNum ?? 101), "n"],
+    ["Response", (a, b) => b.latencyNow - a.latencyNow, "n"],
+    ["Checked", null, "n"],
+  ];
+  let S = null, sort = 1, flip = 1;
+
+  function draw() {
+    const e = S.esc;
+    $("cols").innerHTML = COLS.map(([name, by, cls], i) => `<th scope="col" class="${cls || ""}"${i === sort ? ` aria-sort="${flip > 0 ? "ascending" : "descending"}"` : ""}>${by ? `<button type="button" data-i="${i}">${name}</button>` : name}</th>`).join("");
+    const q = $("find").value.trim().toLowerCase();
+    const list = S.components.filter((c) => `${c.name} ${c.note}`.toLowerCase().includes(q)).sort((a, b) => COLS[sort][1](a, b) * flip);
+    $("rows").innerHTML = list.map((c) => `<tr>
+      <th scope="row">${c.link ? `<a href="${e(c.link)}" rel="noopener">${e(c.name)}</a>` : e(c.name)}<small>${e(c.error || c.note)}</small></th>
+      <td class="s" data-s="${c.current}">${S.LABELS[c.current]}</td>
+      <td><div class="bars">${c.days.slice(-30).map((d) => `<i data-s="${d.state}"${S.tip(d, c.name)}></i>`).join("")}</div></td>
+      <td class="n">${c.uptime}%</td><td class="n">${c.latencyNow} ms</td><td class="n">${c.checked}</td></tr>`).join("") || `<tr><td colspan="6">No service matches that.</td></tr>`;
+  }
+  $("cols").addEventListener("click", (ev) => {
+    const i = Number(ev.target.dataset?.i ?? -1);
+    if (i < 0) return;
+    flip = i === sort ? -flip : 1;
+    sort = i;
+    draw();
+    document.querySelector(`#cols [data-i="${i}"]`).focus();
+  });
+  $("find").addEventListener("input", draw);
+  window.renderTemplate = (next) => {
+    S = next;
+    const e = S.esc;
+    $("band").dataset.s = S.overallState;
+    $("headline").textContent = S.headline;
+    $("subline").textContent = `${S.brief || S.subline} Checked ${S.ago(S.generatedAt)}.`;
+    $("tz").textContent = S.tzLabel;
+    const list = [...S.actives.map((a) => ({ id: a.id, title: a.title, comp: a.component, date: new Date(a.startedAt), dur: a.status })), ...S.incidents];
+    $("inc").innerHTML = list.map((i) => `<tr><td>${S.fmt(i.date, { month: "short", day: "numeric" })}</td><td><a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a></td><td>${e(i.comp)}</td><td class="n">${e(i.dur)}</td></tr>`).join("") || `<tr><td colspan="4">None in the last 90 days.</td></tr>`;
+    draw();
+  };
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

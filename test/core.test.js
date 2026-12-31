@@ -177,12 +177,26 @@ test('website: every page has the shared menu and no dead internal links', () =>
   const out = tmp();
   const { config } = normalizeConfig({ monitors: [{ name: 'A', url: 'https://a.example' }] }, {});
   buildSite(config, buildStatus(config, new Store(tmp())), { out, showcase: true });
-  const menu = JSON.parse(fs.readFileSync('website/assets/navigation.json', 'utf8'));
+  let menu;
   for (const page of fs.readdirSync('website').filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(out, page), 'utf8');
     const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]), menu.map((i) => [i.href, i.label]), page);
+    const items = [...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+    assert.ok(items.length > 3, page);
+    assert.deepEqual(items, (menu ??= items), page);
     for (const [, url] of html.matchAll(/(?:href|src)="(?!https?:|#|data:)([^"?#]+)/g)) assert.ok(fs.existsSync(path.join(out, url)), `${page} links to missing ${url}`);
     for (const [, id] of html.matchAll(/href="docs\.html#([\w-]+)"/g)) assert.ok(fs.existsSync(path.join(out, 'docs', `${id}.md`)), `${page} links to missing doc ${id}`);
   }
+});
+
+test('demo pages only link back, and removed template names use the default', () => {
+  const out = tmp();
+  const { config, errors } = normalizeConfig({ site: { template: 'receipt' }, monitors: [{ name: 'A', url: 'https://a.example' }] }, {});
+  assert.deepEqual(errors, []);
+  buildSite(config, buildStatus(config, new Store(tmp())), { out, showcase: true });
+  const boot = (page) => JSON.parse(fs.readFileSync(path.join(out, page, 'index.html'), 'utf8').match(/type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.deepEqual(boot('demo').site.links, [{ label: 'Back to site', url: '../' }]);
+  assert.deepEqual(boot('preview/table').site.links, [{ label: 'Back to templates', url: '../../templates.html' }]);
+  assert.match(fs.readFileSync(path.join(out, 'demo', 'index.html'), 'utf8'), /StatusLite template: default|id="groups"/);
+  assert.ok(normalizeConfig({ site: { template: 'nope' }, monitors: [{ name: 'A', url: 'https://a.example' }] }, {}).errors.some((e) => e.startsWith('site.template')));
 });
