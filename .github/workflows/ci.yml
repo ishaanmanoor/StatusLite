@@ -29,7 +29,7 @@ jobs:
         run: |
           npm pack --silent --pack-destination "$RUNNER_TEMP"
           mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user" && git init -q
-          npm install --silent --prefix "$RUNNER_TEMP/tool" "$RUNNER_TEMP"/statuslite-*.tgz
+          npm install --silent --prefix "$RUNNER_TEMP/tool" "$RUNNER_TEMP"/ishaanmanoor-statuslite-*.tgz
           "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" setup https://example.com
           "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" validate --config statuslite/statuslite.config.json
           "$RUNNER_TEMP/tool/node_modules/.bin/statuslite" build --config statuslite/statuslite.config.json --out page

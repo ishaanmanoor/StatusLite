@@ -1,7 +1,10 @@
 {
-  "name": "statuslite",
+  "name": "@ishaanmanoor/statuslite",
   "version": "1.2.0",
   "description": "Plug-and-play, open-source status page. Runs free on GitHub Actions + Pages or as a single Node process. AI-written incident reports built in.",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "license": "MIT",
   "author": "ishaanmanoor",
