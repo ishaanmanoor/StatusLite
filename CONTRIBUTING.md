@@ -79,4 +79,4 @@ Projects run the action from the `v1` tag, so nothing on `main` reaches them unt
 git fetch --tags --force && git tag -f v1 v1.2.0^{} && git push -f origin refs/tags/v1
 ```
 
-The npm package has to exist before npm can trust the workflow, so the first version is published by hand with `npm login` and `npm publish`. After that, add a Trusted Publisher in the package's settings on npmjs.com: GitHub Actions, `ishaanmanoor/StatusLite`, workflow `publish.yml`.
+The npm package is `@ishaanmanoor/statuslite`, because npm refuses `statuslite` as too similar to `stats-lite`. It has to exist before npm can trust the workflow, so the first version is published by hand with `npm login` and `npm publish`. After that, add a Trusted Publisher in the package's settings on npmjs.com: GitHub Actions, `ishaanmanoor/StatusLite`, workflow `publish.yml`.

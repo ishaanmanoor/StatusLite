@@ -37,8 +37,8 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME but package.json says $VERSION."
             exit 1
           fi
-          if [ -n "$(npm view "statuslite@$VERSION" version 2>/dev/null)" ]; then
-            echo "statuslite@$VERSION is already on npm"
+          if [ -n "$(npm view "@ishaanmanoor/statuslite@$VERSION" version 2>/dev/null)" ]; then
+            echo "@ishaanmanoor/statuslite@$VERSION is already on npm"
           else
             npm publish --ignore-scripts
           fi
