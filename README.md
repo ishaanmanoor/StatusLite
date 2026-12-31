@@ -28,27 +28,27 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
 - **Any AI agent can connect over MCP**: Claude, Cursor, VS Code, Codex, Gemini CLI and others can query your page through a built-in, read-only Model Context Protocol server.
 - **Private by default**: monitor URLs never reach public data, and only trusted authors can post incidents.
 
-## Quick start: GitHub Actions (5 minutes, free)
+## Quick start: add it to your project (free)
 
-1. **[Use this template](https://github.com/ishaanmanoor/StatusLite/generate)** and create a **public** repository.
-2. **Settings → Pages → Source → GitHub Actions.**
-3. Edit **`statuslite.config.json`**:
+Run this inside a project that's on GitHub, with your own addresses:
 
-   ```json
-   {
-     "site": { "title": "Acme Status" },
-     "monitors": [
-       { "name": "Website", "url": "https://acme.com" },
-       { "name": "API", "url": "https://api.acme.com/health", "expect": { "json": { "path": "status", "equals": "ok" } } },
-       { "name": "Database", "type": "tcp", "host": "db.acme.com", "port": 5432 }
-     ]
-   }
-   ```
+```bash
+npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+```
 
-4. Optional secrets: `ANTHROPIC_API_KEY` (AI), `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, `TEAMS_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, or `STATUSLITE_SECRETS` (a JSON object of any extra `${NAME}` values).
-5. **Actions → Monitor → Run workflow**, then **Actions → Site → Run workflow**.
+It adds one folder, `statuslite/`, and one workflow, then prints what's left to do: turn on GitHub Pages and push. Your page appears at `https://<you>.github.io/<repo>/`. If the repository already has a Pages site, setup leaves it alone and shows you how to add the status page to it.
 
-Your page is live at `https://<you>.github.io/<repo>/`. → [Full guide](https://ishaanmanoor.github.io/StatusLite/actions.html)
+**Or ask your AI agent.** Connect it once inside the project, then say "add a status page for our website and API":
+
+```bash
+claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp
+```
+
+→ [Full guide](docs/github-actions.md)
+
+## Quick start: a separate repository
+
+Prefer to keep the status page on its own? [Use this template](https://github.com/ishaanmanoor/StatusLite/generate), make the repository **public**, choose **GitHub Actions** under **Settings → Pages → Source**, edit `statuslite.config.json`, then run **Monitor** and **Site** from the Actions tab.
 
 ## Quick start: Docker
 
@@ -96,9 +96,11 @@ Data is kept on a separate `status-data` branch, squashed to one commit per run,
 ## CLI
 
 ```
+statuslite setup <url> ["Name=url" ...] [--title <text>] [--pages]
 statuslite init | validate | check | build | serve
 statuslite templates
 statuslite eject [template] [--out <folder>]
+statuslite mcp                 # inside a project: set up and read its page
 statuslite mcp [--url <page> | --repo <owner/name> | --data <dir>] [--http --port 8787]
 statuslite ai brief | weekly | postmortem <id> [--write] | ask "<question>"
 ```

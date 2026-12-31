@@ -35,6 +35,7 @@
     "src",
     "templates",
     "schema",
+    "examples",
     "statuslite.config.json"
   ],
   "scripts": {

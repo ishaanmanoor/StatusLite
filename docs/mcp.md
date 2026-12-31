@@ -2,9 +2,21 @@
 
 Every StatusLite page can be connected to AI agents through the [Model Context Protocol](https://modelcontextprotocol.io). Once connected, Claude, Cursor, VS Code Copilot, Codex, Gemini CLI, Windsurf, Zed or any other MCP client can answer questions like *"is the API down?"*, *"what was our uptime last month?"* or *"what happened during Tuesday's incident?"* from your real monitoring data. It can also check status before a deploy.
 
-Access is **read-only**. It exposes exactly what the public page already shows, and never monitor URLs or secrets.
+Access to a page is **read-only**. It exposes exactly what the public page already shows, and never monitor URLs or secrets.
 
 > Every status page has a **Subscribe → Connect an AI agent (MCP)** menu item that shows ready-to-paste config with the page's own URL filled in.
+
+## Set up a status page
+
+An agent can also add a status page to the project you're working on. Connect it from inside the project:
+
+```bash
+claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp
+```
+
+Then ask, for example, "add a status page for our website and API". The agent writes the same files as [`statuslite setup`](github-actions.md#add-it-to-your-project) and tells you what's left to do. It doesn't commit or push. Once the first check has run, the same connection answers questions about the page.
+
+If your client doesn't start servers in the project folder, add `--project /path/to/project`.
 
 ## Two ways to connect
 
@@ -78,6 +90,8 @@ args = ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanm
 
 | Tool | Arguments | Returns |
 |---|---|---|
+| `setup_status_page` | `services`, `title?`, `pages?` | Adds a status page to the project, or adds services to it. Returns the files written and the next steps |
+| `check_services` | none | Tries every configured service once and saves nothing |
 | `get_status` | none | Headline, overall status, counts, services with problems, active incidents, AI brief |
 | `list_services` | `group?`, `status?` | Every service with status, latency and 24h/7d/30d/90d uptime |
 | `get_service` | `service` (id or name) | Uptime, latency avg/p50/p95/max, TLS days left, bad days in the last 90, related incidents |
@@ -85,11 +99,12 @@ args = ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanm
 | `get_incident` | `id` | Full description and timeline of updates |
 | `ask_status` | `question` | The page's own AI answer (self-hosted only, when `ai.publicAsk` is on) |
 
-All tools are marked read-only and return JSON as both text and `structuredContent`. There's also one resource, `statuslite://status.json`, containing the full status document.
+`setup_status_page` and `check_services` only exist when the server runs inside a project with no `--url`, `--repo` or `--data`. They are never available over HTTP. Every tool except `setup_status_page` is marked read-only. All of them return JSON as both text and `structuredContent`. There's also one resource, `statuslite://status.json`, containing the full status document.
 
 ## Source options for the bridge
 
 ```bash
+statuslite mcp                                         # the project in the current folder
 statuslite mcp --url https://status.acme.com/          # any StatusLite page (or a status.json URL)
 statuslite mcp --repo acme/status                      # a GitHub-hosted StatusLite repo (reads status-data)
 statuslite mcp --data ./data                           # a local data folder

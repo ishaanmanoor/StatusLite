@@ -43,3 +43,55 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --no-audit --no-fund
       - run: npm test
+
+  action:
+    name: action in a sample project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the workflow that setup writes
+        run: |
+          mkdir -p "$RUNNER_TEMP/lint"
+          for publish in true false; do
+            node --input-type=module -e "import { workflow } from './src/setup.js'; process.stdout.write(workflow({ branch: 'main', publish: $publish }))" > "$RUNNER_TEMP/lint/$publish.yml"
+          done
+          docker run --rm -v "$RUNNER_TEMP/lint:/lint" rhysd/actionlint:1.7.7 -color /lint/true.yml /lint/false.yml
+      - name: Make a sample project with its own remote
+        run: |
+          git init -q --bare "$RUNNER_TEMP/remote.git"
+          git remote set-url origin "$RUNNER_TEMP/remote.git"
+          mkdir -p statuslite data "$RUNNER_TEMP/web"
+          echo mine > data/keep.txt
+          echo '{"monitors":[{"name":"Web","url":"http://127.0.0.1:${SAMPLE_PORT}/"}]}' > statuslite/statuslite.config.json
+          nohup python3 -m http.server 8099 --directory "$RUNNER_TEMP/web" > /dev/null 2>&1 &
+      - id: first
+        uses: ./
+        env:
+          SAMPLE_PORT: 8099
+      - id: second
+        uses: ./
+        env:
+          SAMPLE_PORT: 8099
+      - uses: ./
+        with:
+          check: 'false'
+          out: _site/status
+      - name: Look at the results
+        env:
+          PAGE: ${{ steps.first.outputs.page }}
+          OVERALL: ${{ steps.second.outputs.overall }}
+        run: |
+          test "$OVERALL" = operational
+          test -f "$PAGE/index.html"
+          grep -q '"name":"Web"' _site/status/index.html
+          test "$(cat data/keep.txt)" = mine
+          test "$(git -C "$RUNNER_TEMP/remote.git" rev-list --count status-data)" = 1
+          git -C "$RUNNER_TEMP/remote.git" show status-data:vercel.json
+          test "$(git -C "$RUNNER_TEMP/remote.git" show status-data:history/web.json | node -p 'JSON.parse(require("fs").readFileSync(0)).checks.length')" = 2
+      - name: Refuse a status-data branch that belongs to something else
+        run: |
+          FOREIGN=$(git -c user.name=ci -c user.email=ci@example.com commit-tree -m "Not StatusLite" "HEAD^{tree}")
+          git push -q --force origin "$FOREIGN:refs/heads/status-data"
+          if bash scripts/attach-data-branch.sh "$RUNNER_TEMP/foreign" 2> refusal.txt; then echo "It should have refused"; exit 1; fi
+          grep "wasn't created by StatusLite" refusal.txt

@@ -18,6 +18,8 @@ Machine-written by StatusLite on every check. Do not edit by hand.
 - `badges/*.svg|json` - status badges (JSON files work with shields.io endpoint badges)
 - `feed.xml`, `rss.xml` - incident feeds
 MD
+# Vercel builds every pushed branch unless the branch itself says not to.
+echo '{"git":{"deploymentEnabled":false}}' > vercel.json
 git checkout --quiet --orphan "snapshot-$(date +%s)"
 git add -A
 git -c user.name="github-actions[bot]" \

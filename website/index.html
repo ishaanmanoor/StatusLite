@@ -37,7 +37,7 @@
         <h1>Run a status page from one config file.</h1>
         <p class="lead">You list your services, and StatusLite checks them and publishes the page. It's free on GitHub, or you can run it on your own server.</p>
         <div class="actions">
-          <a class="btn" href="https://github.com/ishaanmanoor/StatusLite/generate">Create your status page</a>
+          <a class="btn" href="actions.html">Add it to your project</a>
           <a href="demo/">Open the live demo</a>
         </div>
       </div>
@@ -66,7 +66,7 @@
         <div><dt>Telling your team</dt><dd>Alerts can go to Slack, Discord, Microsoft Teams, Telegram, ntfy or any webhook, and you choose which services and events send them.</dd></div>
         <div><dt>Building the page</dt><dd>Start from one of eight <a href="templates.html">templates</a>, or copy one into your repository with <code>statuslite eject</code> and change every line.</dd></div>
         <div><dt>Drafting reports, if you want them</dt><dd>Claude or a local model can write status summaries, weekly reports and postmortems from your check data. Postmortems arrive as pull requests for you to approve. <a href="docs.html#ai">How reports work</a></dd></div>
-        <div><dt>Answering your AI agent</dt><dd>A read-only MCP server lets Claude, Cursor, VS Code and others ask your page what is up. <a href="docs.html#mcp">Connect an agent</a></dd></div>
+        <div><dt>Answering your AI agent</dt><dd>Claude, Cursor, VS Code and others can set the page up for you over MCP, then ask it what is up. <a href="docs.html#mcp">Connect an agent</a></dd></div>
       </dl>
     </section>
 
@@ -74,7 +74,9 @@
       <div><h2>Where you can run it</h2><p>The config file is the same for both, so you can switch later.</p></div>
       <div>
         <h3>On GitHub, for free</h3>
-        <p>Create a repository from the template, turn on GitHub Pages and edit the config. You don't need a server. GitHub decides when scheduled checks start, and on our demo they are about six hours apart, so this suits pages where a slow first alert is acceptable.</p>
+        <p>Run one command in a project you already have. It adds a config file and a workflow, and there's nothing else to copy or host.</p>
+        <pre tabindex="0">npx github:ishaanmanoor/StatusLite setup https://acme.com</pre>
+        <p>GitHub decides when scheduled checks start, and on our demo they are about six hours apart, so this suits pages where a slow first alert is acceptable.</p>
         <p><a href="actions.html">Follow the GitHub setup guide</a></p>
         <h3>On your own server</h3>
         <p>It runs as one container and can check as often as every 10 seconds, so pick this if you need to hear about outages quickly.</p>

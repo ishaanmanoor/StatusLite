@@ -2,7 +2,68 @@
 
 In this mode GitHub is the whole stack: **Actions** runs the checks, a **branch** stores the data, **Issues** track outages and **Pages** hosts the site.
 
-## Setup
+## Add it to your project
+
+You need Node.js 20 or newer and git. Inside the project, run:
+
+```bash
+npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+```
+
+| Service | Write it as |
+|---|---|
+| Website or API | `https://acme.com` or `"API=https://api.acme.com/health"` |
+| TCP port | `"Database=tcp://db.acme.com:5432"` |
+| DNS name | `"DNS=dns://acme.com"` |
+
+It writes two things and doesn't commit them:
+
+- `statuslite/`: the config, plus anything else you add for the page, such as `incidents/` or a custom template. Paths in the config are relative to this folder.
+- `.github/workflows/statuslite.yml`: calls the `ishaanmanoor/StatusLite` action, which does the work. There's no other code to copy.
+
+Then:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. Commit and push. The push starts the first check, and the page appears at `https://<user>.github.io/<repo>/`.
+
+Run `setup` again to add services. It keeps everything already in your config. Edit the config by hand for [anything else](configuration.md).
+
+To show an incident, give an issue the `status-page` label. Setup uses that label instead of `incident`, so issues your team already has stay off the page. You can change it with `github.label`.
+
+### If the repository already has a Pages site
+
+A repository has one Pages site, and publishing the status page there would replace it. If setup finds a site, or can't tell, the workflow runs the checks but doesn't publish the page. Add the page to your own site by putting this in the workflow that builds it, after the build and before the upload:
+
+```yaml
+- uses: ishaanmanoor/StatusLite@main
+  with:
+    check: 'false'      # only build the page
+    out: _site/status   # your build folder, plus /status
+```
+
+The page loads new results by itself, so your site doesn't have to be rebuilt after every check. If you'd rather replace the existing site, run setup again with `--pages`.
+
+### Action options
+
+| Input | Default | Meaning |
+|---|---|---|
+| `path` | `statuslite` | Folder that holds `statuslite.config.json` |
+| `check` | `true` | Set to `false` to only build the page |
+| `out` | a temporary folder | Where to build the page. Anything already in that folder is replaced |
+
+Outputs: `page` (the built folder), `overall` and `changed`.
+
+`@main` always runs the newest version. To choose when you update, replace `main` with a commit from [the history](https://github.com/ishaanmanoor/StatusLite/commits/main).
+
+### AI reports
+
+With an `ANTHROPIC_API_KEY` secret, the page gets a written status summary. The scheduled weekly report, postmortem pull requests and issue analysis come from `ai-report.yml`, which only a [separate repository](#use-a-separate-repository) has.
+
+### Private repositories
+
+Checks work, but the page can't load results from a private `status-data` branch. It shows the results from the last time it was published, which happens when a service changes status.
+
+## Use a separate repository
 
 1. **Use this template → Create a new repository.** Make it public. Forks work too, but you must enable workflows on the fork's **Actions** tab, because GitHub disables schedules on forks.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
@@ -10,7 +71,7 @@ In this mode GitHub is the whole stack: **Actions** runs the checks, a **branch*
 4. Optional: add repository secrets (**Settings → Secrets and variables → Actions**).
 5. **Actions → Monitor → Run workflow** for the first check, then **Actions → Site → Run workflow**.
 
-## Workflows
+## Workflows in a separate repository
 
 | File | Trigger | Does |
 |---|---|---|
@@ -63,7 +124,7 @@ The workflows declare the minimum `permissions:` they need: `contents: write` to
 - Checks run from GitHub's US-hosted runners. Hosts that block cloud IPs will look "down".
 - GitHub pauses schedules in public repos after 60 days without activity. Data pushes normally count as activity; if a schedule pauses, re-enable it from the Actions tab.
 
-## Updating StatusLite in your copy
+## Updating a separate repository
 
 ```bash
 git remote add upstream https://github.com/ishaanmanoor/StatusLite.git

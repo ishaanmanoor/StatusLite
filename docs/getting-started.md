@@ -9,14 +9,17 @@ StatusLite turns one JSON file into a status page with uptime monitoring, incide
 
 Both modes read the same `statuslite.config.json`.
 
-## Option A: GitHub Actions (no server)
+## Option A: add it to a project on GitHub (no server)
 
-1. Click **Use this template** on [the repository](https://github.com/ishaanmanoor/StatusLite) and create a **public** repo.
-2. Go to **Settings → Pages → Source** and choose **GitHub Actions**.
-3. Edit `statuslite.config.json` and commit.
-4. Go to **Actions → Monitor → Run workflow**, then **Actions → Site → Run workflow**.
+Run this inside the project, with your own addresses:
 
-Your page is at `https://<user>.github.io/<repo>/`. The full walkthrough is in [GitHub Actions](github-actions.md).
+```bash
+npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+```
+
+It writes `statuslite/statuslite.config.json` and `.github/workflows/statuslite.yml`, then prints the remaining steps: turn on GitHub Pages, commit and push. Run it again with more addresses to watch more services.
+
+You can also [ask an AI agent to do it](mcp.md#set-up-a-status-page), or [use a separate repository](github-actions.md#use-a-separate-repository). The full walkthrough is in [GitHub Actions](github-actions.md).
 
 ## Option B: Docker
 

@@ -59,6 +59,8 @@
 .faq p { padding-bottom: 18px; margin: 0; }
 kbd { padding: 1px 6px; border: 1px solid var(--hair); font: 0.85em var(--mono); }
 .steps h3 + p { margin-top: 0; }
+.steps.plain > li { padding-left: 0; }
+.steps.plain > li::before { content: none; }
 .steps pre, .steps .scroll { margin-top: 16px; }
 
 /* docs */
