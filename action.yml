@@ -36,7 +36,7 @@ runs:
       env:
         OUT: ${{ inputs.out }}
       run: |
-        npm ci --prefix "$GITHUB_ACTION_PATH" --omit=dev --no-audit --no-fund
+        npm ci --ignore-scripts --prefix "$GITHUB_ACTION_PATH" --omit=dev --no-audit --no-fund
         TMP=$(mktemp -d "$RUNNER_TEMP/statuslite-XXXXXX")
         echo "data=$TMP/data" >> "$GITHUB_OUTPUT"
         echo "page=${OUT:+$GITHUB_WORKSPACE/}${OUT:-$TMP/page}" >> "$GITHUB_OUTPUT"

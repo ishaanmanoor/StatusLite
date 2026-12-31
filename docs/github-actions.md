@@ -35,7 +35,7 @@ To show an incident, give an issue the `status-page` label. Setup uses that labe
 A repository has one Pages site, and publishing the status page there would replace it. If setup finds a site, or can't tell, the workflow runs the checks but doesn't publish the page. Add the page to your own site by putting this in the workflow that builds it, after the build and before the upload:
 
 ```yaml
-- uses: ishaanmanoor/StatusLite@main
+- uses: ishaanmanoor/StatusLite@v1
   with:
     check: 'false'      # only build the page
     out: _site/status   # your build folder, plus /status
@@ -53,11 +53,11 @@ The page loads new results by itself, so your site doesn't have to be rebuilt af
 
 Outputs: `page` (the built folder), `overall` and `changed`.
 
-`@main` always runs the newest version. To choose when you update, replace `main` with a commit from [the history](https://github.com/ishaanmanoor/StatusLite/commits/main).
+`@v1` gets compatible updates when they are released. To choose every update yourself, replace `v1` with a full commit ID from [the history](https://github.com/ishaanmanoor/StatusLite/commits/main).
 
 ### AI reports
 
-With an `ANTHROPIC_API_KEY` secret, the page gets a written status summary. The scheduled weekly report, postmortem pull requests and issue analysis come from `ai-report.yml`, which only a [separate repository](#use-a-separate-repository) has.
+With an `ANTHROPIC_API_KEY` secret, or the key for [another AI](ai.md), the page gets a written status summary. The scheduled weekly report, postmortem pull requests and issue analysis come from `ai-report.yml`, which only a [separate repository](#use-a-separate-repository) has.
 
 ### Private repositories
 
@@ -101,6 +101,7 @@ These repository secrets are wired up out of the box and can be used anywhere in
 | Secret | Used for |
 |---|---|
 | `ANTHROPIC_API_KEY` | AI brief, reports, postmortems |
+| `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY`, `XAI_API_KEY` | The same, with [another AI](ai.md) |
 | `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, `TEAMS_WEBHOOK_URL` | Chat alerts |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram alerts |
 | `STATUSLITE_SECRETS` | Anything else: a JSON object whose keys become `${KEY}` |

@@ -24,7 +24,7 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
 - **HTTP, TCP, DNS** checks with status ranges, keyword and JSON assertions, latency thresholds, TLS-expiry warnings and retries.
 - **Incidents four ways**: automatic outage issues, maintainer GitHub issues (comments become updates), Markdown files, and scheduled maintenance.
 - **Alerts**: Slack, Discord, Teams, Telegram, ntfy and webhooks.
-- **AI**: status brief, weekly report, postmortem PRs, issue analysis, and Q&A. Claude by default; any OpenAI-compatible local model works too.
+- **AI**: status brief, weekly report, postmortem PRs, issue analysis, and Q&A. Claude by default, or OpenAI, Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI or a local model.
 - **Any AI agent can connect over MCP**: Claude, Cursor, VS Code, Codex, Gemini CLI and others can query your page through a built-in, read-only Model Context Protocol server.
 - **Private by default**: monitor URLs never reach public data, and only trusted authors can post incidents.
 

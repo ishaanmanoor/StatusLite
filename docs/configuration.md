@@ -71,7 +71,7 @@ See [Notifications](notifications.md).
 | Key | Default | Description |
 |---|---|---|
 | `enabled` | `true` | Master switch (AI also needs a key) |
-| `provider` | `"anthropic"` | `anthropic` or `openai-compatible` |
+| `provider` | `"anthropic"` | `anthropic`, `openai`, `gemini`, `openrouter`, `groq`, `mistral`, `deepseek`, `xai` or `openai-compatible`. See [AI features](ai.md) |
 | `model` | `"claude-opus-5-5"` | Model id |
 | `effort` | `"medium"` | Reasoning effort for reports: `low` to `max` |
 | `summary` | `true` | Show the AI status brief on the page |

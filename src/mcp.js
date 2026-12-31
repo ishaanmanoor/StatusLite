@@ -10,7 +10,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'statuslite', title: 'StatusLite status page', version: '1.1.0' };
+const SERVER_INFO = { name: 'statuslite', title: 'StatusLite status page', version: '1.2.0' };
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 const CLOSED = ['resolved', 'completed'];
 

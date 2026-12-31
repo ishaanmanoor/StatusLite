@@ -12,6 +12,29 @@ Add an `ANTHROPIC_API_KEY` secret on GitHub, or set the environment variable whe
 
 StatusLite calls Claude through the official Anthropic SDK with adaptive thinking. It also enables server-side fallback, so a declined request is retried on a fallback model instead of failing.
 
+## Use another AI
+
+Set `provider` and `model`, and add the matching key as a secret or environment variable. The workflows already pass these keys through.
+
+| `provider` | Key |
+|---|---|
+| `anthropic` (default) | `ANTHROPIC_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `gemini` | `GEMINI_API_KEY` |
+| `openrouter` | `OPENROUTER_API_KEY` |
+| `groq` | `GROQ_API_KEY` |
+| `mistral` | `MISTRAL_API_KEY` |
+| `deepseek` | `DEEPSEEK_API_KEY` |
+| `xai` | `XAI_API_KEY` |
+
+```json
+"ai": { "provider": "openai", "model": "the-model-you-want" }
+```
+
+Use the model name from the provider's own list. Only `anthropic` has a default. `effort` only applies to `anthropic`.
+
+If you set up StatusLite before version 1.2, add the line for your key to the `env:` list in `.github/workflows/statuslite.yml` (or `monitor.yml` and `ai-report.yml` in a separate repository).
+
 ## What it does
 
 | Feature | Where | How |
@@ -48,8 +71,8 @@ Any OpenAI-compatible server works, including Ollama, vLLM and LM Studio:
 "ai": { "provider": "openai-compatible", "baseUrl": "http://localhost:11434/v1", "model": "llama3.1" }
 ```
 
-For hosted OpenAI-compatible services, set `"apiKeyEnv": "MY_KEY_VAR"`.
+For any other hosted service with an OpenAI-style API, use the same settings with its address and set `"apiKeyEnv": "MY_KEY_VAR"`.
 
 ## Privacy
 
-The model receives display names, statuses, latencies, error messages and incident text. It never receives monitor URLs or secrets. Visitor questions (if enabled) are wrapped and handled as questions, not instructions.
+The model receives display names, statuses, latencies, error messages and incident text. It never receives monitor URLs or secrets. Visitor questions (if enabled) are wrapped and handled as questions, not instructions. They are limited to 5 a minute per address and 100 an hour in total. Behind a reverse proxy every visitor shares one address.

@@ -2,7 +2,8 @@
 #  - Weekly: a reliability report published on the status page.
 #  - On demand: a postmortem draft for any incident, opened as a pull request.
 #  - Label an issue `ai-report`: Claude comments an analysis on that issue.
-# Requires the ANTHROPIC_API_KEY repository secret. Skips cleanly without it.
+# Requires a repository secret with the key for your ai.provider, such as
+# ANTHROPIC_API_KEY. Skips cleanly without one.
 name: AI reports
 
 on:
@@ -38,6 +39,13 @@ jobs:
     timeout-minutes: 15
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STATUSLITE_SECRETS: ${{ secrets.STATUSLITE_SECRETS }}
@@ -45,8 +53,8 @@ jobs:
       - name: Check for API key
         id: key
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::notice::ANTHROPIC_API_KEY is not set; skipping AI report."
+          if [ -z "$ANTHROPIC_API_KEY$OPENAI_API_KEY$GEMINI_API_KEY$OPENROUTER_API_KEY$GROQ_API_KEY$MISTRAL_API_KEY$DEEPSEEK_API_KEY$XAI_API_KEY" ]; then
+            echo "::notice::No AI key is set; skipping AI report."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -59,7 +67,7 @@ jobs:
           node-version: 22
           cache: npm
       - if: steps.key.outputs.ok == 'true'
-        run: npm ci --omit=dev --no-audit --no-fund
+        run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
       - if: steps.key.outputs.ok == 'true'
         run: bash scripts/attach-data-branch.sh data
 

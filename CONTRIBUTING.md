@@ -66,3 +66,15 @@ Short, imperative, ideally [Conventional Commits](https://www.conventionalcommit
 ## Releasing (maintainers)
 
 Bump `version` in `package.json`, merge, then tag: `git tag v1.1.0 && git push upstream v1.1.0`. The Docker workflow publishes `ghcr.io/ishaanmanoor/statuslite:1.1.0`.
+
+## Releasing (maintainer)
+
+Projects run the action from the `v1` tag, so nothing on `main` reaches them until that tag moves.
+
+1. Update the version in `package.json`, `package-lock.json` and `src/mcp.js`, and merge it.
+2. Publish a release with a new tag such as `v1.2.0`.
+3. Move `v1` to it. Only admins can:
+
+```bash
+git fetch --tags --force && git tag -f v1 v1.2.0^{} && git push -f origin refs/tags/v1
+```

@@ -130,14 +130,14 @@
       "type": "object",
       "properties": {
         "enabled": { "type": "boolean", "default": true },
-        "provider": { "enum": ["anthropic", "openai-compatible"], "default": "anthropic" },
-        "model": { "type": "string", "default": "claude-opus-5-5" },
+        "provider": { "enum": ["anthropic", "openai", "gemini", "openrouter", "groq", "mistral", "deepseek", "xai", "openai-compatible"], "default": "anthropic" },
+        "model": { "type": "string", "default": "claude-opus-5-5", "description": "Required for every provider except anthropic." },
         "effort": { "enum": ["low", "medium", "high", "xhigh", "max"], "default": "medium" },
         "summary": { "type": "boolean", "default": true, "description": "Show an AI status brief at the top of the page." },
         "summaryEveryMinutes": { "type": "integer", "default": 60 },
         "publicAsk": { "type": "boolean", "default": false, "description": "Self-hosted only: let visitors ask questions about the status." },
         "baseUrl": { "type": "string", "description": "openai-compatible: e.g. http://localhost:11434/v1 for Ollama." },
-        "apiKeyEnv": { "type": "string", "description": "openai-compatible: name of the env var holding the API key." }
+        "apiKeyEnv": { "type": "string", "description": "Name of the env var holding the API key. Hosted providers have a default, such as OPENAI_API_KEY." }
       }
     },
     "mcp": {

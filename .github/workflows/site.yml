@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --omit=dev --no-audit --no-fund
+      - run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
       - name: Attach status-data branch
         run: bash scripts/attach-data-branch.sh data
       - name: Build
