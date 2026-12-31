@@ -91,12 +91,12 @@
         </li>
         <li>
           <h3>Add secrets if you need them</h3>
-          <p>Open <b>Settings</b>, <b>Secrets and variables</b>, <b>Actions</b>, then <b>New repository secret</b>. The workflows already pass these through, and the config can use them as <code>${NAME}</code>.</p>
+          <p>Open <b>Settings</b>, <b>Secrets and variables</b>, <b>Actions</b>, then <b>New repository secret</b>. The workflow already passes these through, and the config can use them as <code>${NAME}</code>.</p>
           <div class="scroll" tabindex="0">
             <table>
               <thead><tr><th>Secret</th><th>Turns on</th></tr></thead>
               <tbody>
-                <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Written status summaries, weekly reports, postmortem pull requests and issue analysis</td></tr>
+                <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Written status summaries. Weekly reports and postmortem pull requests need <a href="docs.html#github-actions">a separate repository</a>.</td></tr>
                 <tr><td><code>SLACK_WEBHOOK_URL</code></td><td>Slack alerts, with <code>{"type":"slack","url":"${SLACK_WEBHOOK_URL}"}</code> in the config</td></tr>
                 <tr><td><code>DISCORD_WEBHOOK_URL</code></td><td>Discord alerts</td></tr>
                 <tr><td><code>TEAMS_WEBHOOK_URL</code></td><td>Microsoft Teams alerts</td></tr>

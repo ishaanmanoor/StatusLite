@@ -55,6 +55,10 @@ Outputs: `page` (the built folder), `overall` and `changed`.
 
 `@main` always runs the newest version. To choose when you update, replace `main` with a commit from [the history](https://github.com/ishaanmanoor/StatusLite/commits/main).
 
+### AI reports
+
+With an `ANTHROPIC_API_KEY` secret, the page gets a written status summary. The scheduled weekly report, postmortem pull requests and issue analysis come from `ai-report.yml`, which only a [separate repository](#use-a-separate-repository) has.
+
 ### Private repositories
 
 Checks work, but the page can't load results from a private `status-data` branch. It shows the results from the last time it was published, which happens when a service changes status.
