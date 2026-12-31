@@ -47,7 +47,7 @@
         <li>
           <h3>Run the setup command</h3>
           <p>Open a terminal in your project and list what to watch. You need Node.js 20 or newer.</p>
-          <pre tabindex="0"><code>npx github:ishaanmanoor/StatusLite setup https://acme.com <span class="s">"API=https://api.acme.com/health"</span></code></pre>
+          <pre tabindex="0"><code>npx statuslite setup https://acme.com <span class="s">"API=https://api.acme.com/health"</span></code></pre>
           <p>It adds a <code>statuslite</code> folder with your config and one workflow file. Nothing is committed until you do it.</p>
         </li>
         <li>
@@ -65,7 +65,7 @@
       <div><h2>Or ask your AI agent</h2></div>
       <div>
         <p>Connect the agent once from inside the project. This is the command for Claude Code, and <a href="docs.html#mcp">other clients work too</a>.</p>
-        <pre tabindex="0">claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp</pre>
+        <pre tabindex="0">claude mcp add statuslite -- npx -y statuslite mcp</pre>
         <p>Then ask for what you want, such as "add a status page for our website and API". It writes the same files, tries the checks and tells you what is left to do.</p>
       </div>
     </section>

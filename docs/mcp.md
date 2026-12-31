@@ -11,7 +11,7 @@ Access to a page is **read-only**. It exposes exactly what the public page alrea
 An agent can also add a status page to the project you're working on. Connect it from inside the project:
 
 ```bash
-claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp
+claude mcp add statuslite -- npx -y statuslite mcp
 ```
 
 Then ask, for example, "add a status page for our website and API". The agent writes the same files as [`statuslite setup`](github-actions.md#add-it-to-your-project) and tells you what's left to do. It doesn't commit or push. Once the first check has run, the same connection answers questions about the page.
@@ -22,10 +22,10 @@ If your client doesn't start servers in the project folder, add `--project /path
 
 | | Works with | How |
 |---|---|---|
-| **Local bridge (stdio)** | Any StatusLite page, including GitHub Pages | The agent runs `npx -y github:ishaanmanoor/StatusLite mcp --url <page>` on your machine |
+| **Local bridge (stdio)** | Any StatusLite page, including GitHub Pages | The agent runs `npx -y statuslite mcp --url <page>` on your machine |
 | **Remote endpoint (Streamable HTTP)** | Self-hosted `statuslite serve` | Point the agent at `https://status.example.com/mcp` |
 
-The local bridge needs Node.js 20+ and git. It reads the page's live data source (on GitHub that's the `status-data` branch), so answers are as fresh as the last check.
+The local bridge needs Node.js 20 or newer. It reads the page's live data source (on GitHub that's the `status-data` branch), so answers are as fresh as the last check.
 
 ## Client setup
 
@@ -34,7 +34,7 @@ Replace the URL with your status page.
 ### Claude Code
 
 ```bash
-claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/
+claude mcp add statuslite -- npx -y statuslite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/
 # self-hosted remote endpoint:
 claude mcp add --transport http statuslite https://status.example.com/mcp
 ```
@@ -48,7 +48,7 @@ These clients use an `mcpServers` JSON file (`claude_desktop_config.json`, `.cur
   "mcpServers": {
     "statuslite": {
       "command": "npx",
-      "args": ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
+      "args": ["-y", "statuslite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
     }
   }
 }
@@ -64,7 +64,7 @@ For a remote endpoint, clients that support remote servers take `{ "url": "https
     "statuslite": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
+      "args": ["-y", "statuslite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
     }
   }
 }
@@ -77,13 +77,13 @@ Remote: `{ "type": "http", "url": "https://status.example.com/mcp" }`.
 ```toml
 [mcp_servers.statuslite]
 command = "npx"
-args = ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
+args = ["-y", "statuslite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"]
 ```
 
 ### Gemini CLI (`~/.gemini/settings.json`)
 
 ```json
-{ "mcpServers": { "statuslite": { "command": "npx", "args": ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"] } } }
+{ "mcpServers": { "statuslite": { "command": "npx", "args": ["-y", "statuslite", "mcp", "--url", "https://ishaanmanoor.github.io/StatusLite/demo/"] } } }
 ```
 
 ## Tools

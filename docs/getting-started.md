@@ -14,7 +14,7 @@ Both modes read the same `statuslite.config.json`.
 Run this inside the project, with your own addresses:
 
 ```bash
-npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+npx statuslite setup https://acme.com "API=https://api.acme.com/health"
 ```
 
 It writes `statuslite/statuslite.config.json` and `.github/workflows/statuslite.yml`, then prints the remaining steps: turn on GitHub Pages, commit and push. Run it again with more addresses to watch more services.
