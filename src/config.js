@@ -7,6 +7,17 @@ export const BUILTIN_TEMPLATES = ['default', 'classic', 'hosted', 'minimal', 'da
 // Removed designs. Pages that still name one are built with the default template.
 export const RETIRED_TEMPLATES = ['terminal', 'brutalist', 'playful', 'retro95', 'receipt', 'departures'];
 
+/** Hosted AI services that speak the OpenAI chat API. Each needs its key and an ai.model. */
+export const AI_PROVIDERS = {
+  openai: { baseUrl: 'https://api.openai.com/v1', key: 'OPENAI_API_KEY' },
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', key: 'GEMINI_API_KEY' },
+  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', key: 'OPENROUTER_API_KEY' },
+  groq: { baseUrl: 'https://api.groq.com/openai/v1', key: 'GROQ_API_KEY' },
+  mistral: { baseUrl: 'https://api.mistral.ai/v1', key: 'MISTRAL_API_KEY' },
+  deepseek: { baseUrl: 'https://api.deepseek.com', key: 'DEEPSEEK_API_KEY' },
+  xai: { baseUrl: 'https://api.x.ai/v1', key: 'XAI_API_KEY' },
+};
+
 export const DEFAULTS = {
   timezone: 'UTC',
   site: {
@@ -118,6 +129,7 @@ export function normalizeConfig(raw, env = buildEnv()) {
       try {
         const u = new URL(mon.url);
         if (!/^https?:$/.test(u.protocol)) throw new Error();
+        if (u.username || u.password) errors.push(`${where}: "url" can't contain a username or password. Send them in an Authorization header instead`);
       } catch {
         errors.push(`${where}: "url" must be a valid http(s) URL`);
       }
@@ -143,8 +155,13 @@ export function normalizeConfig(raw, env = buildEnv()) {
   }
   if (cfg.site.css && !fs.existsSync(path.resolve(cfg.site.css))) errors.push(`site.css: file not found: ${cfg.site.css}`);
   if (typeof cfg.site.head !== 'string') errors.push('site.head: must be a string of HTML');
-  if (!['anthropic', 'openai-compatible'].includes(cfg.ai.provider)) {
-    errors.push('ai.provider: use "anthropic" or "openai-compatible"');
+  const hosted = Object.hasOwn(AI_PROVIDERS, cfg.ai.provider) && AI_PROVIDERS[cfg.ai.provider];
+  if (hosted) {
+    cfg.ai.baseUrl ||= hosted.baseUrl;
+    cfg.ai.apiKeyEnv ||= hosted.key;
+    if (!raw.ai.model) errors.push(`ai.model: name the ${cfg.ai.provider} model to use`);
+  } else if (!['anthropic', 'openai-compatible'].includes(cfg.ai.provider)) {
+    errors.push(`ai.provider: use anthropic, ${Object.keys(AI_PROVIDERS).join(', ')} or openai-compatible`);
   }
   return { config: cfg, errors };
 }

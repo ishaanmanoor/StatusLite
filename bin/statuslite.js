@@ -187,7 +187,7 @@ async function main() {
     case 'ai': {
       const cfg = load(args);
       if (!aiAvailable(cfg, env)) {
-        console.error('AI is off. Set ANTHROPIC_API_KEY (or configure ai.provider "openai-compatible").');
+        console.error(`AI is off. Set ${cfg.ai.apiKeyEnv || 'ANTHROPIC_API_KEY'}, or choose another ai.provider in the config.`);
         process.exit(1);
       }
       const store = new Store(dataDir, cfg.storage);

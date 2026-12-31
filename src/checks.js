@@ -44,15 +44,44 @@ export function sslDaysLeft(host, port = 443, timeout = 8000) {
   });
 }
 
+/**
+ * What went wrong with a request, safe to publish. Never use the raw message: fetch() quotes the
+ * whole URL or header value in it, passwords and tokens included.
+ */
+export const requestError = (e) => String(e?.cause?.code || e?.code || 'Request could not be sent (check the address and headers)');
+
+/**
+ * fetch() that follows redirects itself when the monitor has its own headers. The built-in one only
+ * drops Authorization when a redirect leaves the site, so an X-Api-Key would go to the other site.
+ */
+async function request(m) {
+  const plain = { 'user-agent': UA, accept: '*/*' };
+  const init = {
+    method: (m.method || 'GET').toUpperCase(),
+    headers: { ...plain, ...m.headers },
+    body: m.body ? (typeof m.body === 'string' ? m.body : JSON.stringify(m.body)) : undefined,
+    signal: AbortSignal.timeout(m.timeout),
+  };
+  if (m.followRedirects === false) return fetch(m.url, { ...init, redirect: 'manual' });
+  if (!m.headers) return fetch(m.url, init);
+  let url = new URL(m.url);
+  for (let hops = 0; hops < 20; hops++) {
+    const res = await fetch(url, { ...init, redirect: 'manual' });
+    const location = [301, 302, 303, 307, 308].includes(res.status) && res.headers.get('location');
+    if (!location) return res;
+    await res.body?.cancel();
+    const next = new URL(location, url);
+    const sameSite = next.origin === url.origin || next.origin === url.origin.replace(/^http:/, 'https:');
+    if (!sameSite) init.headers = plain;
+    if ((res.status === 303 && init.method !== 'HEAD') || (res.status < 303 && init.method === 'POST')) Object.assign(init, { method: 'GET', body: undefined });
+    url = next;
+  }
+  throw Object.assign(new Error(), { code: 'Too many redirects' });
+}
+
 async function checkHttp(m) {
   const started = performance.now();
-  const res = await fetch(m.url, {
-    method: m.method || 'GET',
-    headers: { 'user-agent': UA, accept: '*/*', ...(m.headers || {}) },
-    body: m.body ? (typeof m.body === 'string' ? m.body : JSON.stringify(m.body)) : undefined,
-    redirect: m.followRedirects === false ? 'manual' : 'follow',
-    signal: AbortSignal.timeout(m.timeout),
-  });
+  const res = await request(m);
   const expect = m.expect || {};
   const needBody = expect.keyword || expect.notKeyword || expect.json;
   const text = needBody ? await res.text() : (await res.arrayBuffer(), '');
@@ -61,10 +90,10 @@ async function checkHttp(m) {
 
   if (!statusMatcher(expect.status)(res.status)) return { ...out, status: 'down', error: `HTTP ${res.status}` };
   if (expect.keyword && !text.includes(expect.keyword)) {
-    return { ...out, status: 'down', error: `Keyword "${expect.keyword}" not found` };
+    return { ...out, status: 'down', error: 'Expected text not found' };
   }
   if (expect.notKeyword && text.includes(expect.notKeyword)) {
-    return { ...out, status: 'down', error: `Unexpected keyword "${expect.notKeyword}" found` };
+    return { ...out, status: 'down', error: 'Unwanted text found' };
   }
   if (expect.json) {
     let body;
@@ -134,8 +163,8 @@ export async function runCheck(m) {
     try {
       last = await RUNNERS[m.type](m);
     } catch (e) {
-      const msg = e?.name === 'TimeoutError' ? `Timed out after ${m.timeout} ms` : e?.cause?.code || e?.code || e?.message;
-      last = { status: 'down', error: String(msg || 'Unknown error') };
+      const msg = e?.name === 'TimeoutError' ? `Timed out after ${m.timeout} ms` : requestError(e);
+      last = { status: 'down', error: msg };
     }
     if (last.status !== 'down') break;
     if (i < attempts - 1) await new Promise((r) => setTimeout(r, 1500));

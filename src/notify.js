@@ -1,4 +1,5 @@
 // Outbound alerts on status changes. Every channel is a single HTTPS POST.
+import { requestError } from './checks.js';
 
 const EMOJI = { down: '🔴', degraded: '🟡', up: '🟢', maintenance: '🔵' };
 
@@ -73,7 +74,7 @@ export async function notify(channels, evt, siteUrl = '') {
         });
         if (!res.ok) console.warn(`[notify] ${c.type} responded ${res.status}`);
       } catch (e) {
-        console.warn(`[notify] ${c.type} failed: ${e.message}`);
+        console.warn(`[notify] ${c.type} failed: ${requestError(e)}`);
       }
     });
   await Promise.all(jobs);

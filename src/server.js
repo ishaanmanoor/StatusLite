@@ -22,7 +22,7 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
-export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'data', out = path.join(os.tmpdir(), `statuslite-site-${process.pid}`), env = process.env } = {}) {
+export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'data', out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'statuslite-')), 'site'), env = process.env } = {}) {
   const store = new Store(dataDir, cfg.storage);
   let incidents = await gatherIncidents(cfg, { env });
   let status = buildStatus(cfg, store, { incidents });
@@ -65,14 +65,14 @@ export async function serve(cfg, { port = 3000, host = '0.0.0.0', dataDir = 'dat
     incidents = await gatherIncidents(cfg, { env });
   }, 120000).unref?.();
 
-  // Naive per-IP limiter for the AI endpoint (it costs money).
-  const hits = new Map();
+  // Questions cost money: 5 a minute per address, and 100 an hour from everyone together.
+  let asked = [];
   const limited = (ip) => {
     const now = Date.now();
-    const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
-    recent.push(now);
-    hits.set(ip, recent);
-    return recent.length > 5;
+    asked = asked.filter((q) => now - q.t < 3600000);
+    if (asked.length >= 100 || asked.filter((q) => q.ip === ip && now - q.t < 60000).length >= 5) return true;
+    asked.push({ t: now, ip });
+    return false;
   };
 
   mcp = createMcpServer({

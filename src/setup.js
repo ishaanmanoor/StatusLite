@@ -4,18 +4,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { loadConfig, normalizeConfig } from './config.js';
+import { AI_PROVIDERS, loadConfig, normalizeConfig } from './config.js';
 import { runCheck } from './checks.js';
 import { statusSource, ToolError } from './mcp.js';
 
-const ACTION = 'ishaanmanoor/StatusLite@main';
+const ACTION = 'ishaanmanoor/StatusLite@v1';
 const DOCS = 'https://ishaanmanoor.github.io/StatusLite/docs.html#github-actions';
 const CONFIG = 'statuslite/statuslite.config.json';
 const WORKFLOW = '.github/workflows/statuslite.yml';
 
+// Windows looks for programs in the working directory first, so a project could bring its own
+// git.exe. Run from Node's folder and point git at the project instead.
 const git = (dir, ...args) => {
   try {
-    return execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync('git', ['-C', path.resolve(dir), ...args], { cwd: path.dirname(process.execPath), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return '';
   }
@@ -115,7 +117,7 @@ jobs:
         env:
           # Optional. Add any of these as repository secrets to use them in the config as \${NAME}.
           ANTHROPIC_API_KEY: \${{ secrets.ANTHROPIC_API_KEY }}
-          SLACK_WEBHOOK_URL: \${{ secrets.SLACK_WEBHOOK_URL }}
+${Object.values(AI_PROVIDERS).map((p) => `          ${p.key}: \${{ secrets.${p.key} }}\n`).join('')}          SLACK_WEBHOOK_URL: \${{ secrets.SLACK_WEBHOOK_URL }}
           DISCORD_WEBHOOK_URL: \${{ secrets.DISCORD_WEBHOOK_URL }}
           TEAMS_WEBHOOK_URL: \${{ secrets.TEAMS_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
