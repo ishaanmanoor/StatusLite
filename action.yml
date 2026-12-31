@@ -1,0 +1,60 @@
+name: StatusLite status page
+description: Check your services and build a status page from inside your own project.
+author: ishaanmanoor
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  path:
+    description: Folder that holds statuslite.config.json
+    default: statuslite
+  check:
+    description: "Set to 'false' to only build the page from results saved earlier"
+    default: 'true'
+  out:
+    description: Folder to build the page into. Anything already in it is replaced. Defaults to a temporary folder.
+    default: ''
+
+outputs:
+  changed:
+    description: "'true' when a service changed status in this run"
+    value: ${{ steps.check.outputs.changed }}
+  overall:
+    description: Overall status, such as operational or major_outage
+    value: ${{ steps.check.outputs.overall }}
+  page:
+    description: Folder the page was built into
+    value: ${{ steps.prepare.outputs.page }}
+
+runs:
+  using: composite
+  steps:
+    - id: prepare
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        OUT: ${{ inputs.out }}
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH" --omit=dev --no-audit --no-fund
+        TMP=$(mktemp -d "$RUNNER_TEMP/statuslite-XXXXXX")
+        echo "data=$TMP/data" >> "$GITHUB_OUTPUT"
+        echo "page=${OUT:+$GITHUB_WORKSPACE/}${OUT:-$TMP/page}" >> "$GITHUB_OUTPUT"
+        bash "$GITHUB_ACTION_PATH/scripts/attach-data-branch.sh" "$TMP/data"
+    - id: check
+      if: inputs.check != 'false'
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        DATA: ${{ steps.prepare.outputs.data }}
+      run: |
+        node "$GITHUB_ACTION_PATH/bin/statuslite.js" check --data "$DATA"
+        bash "$GITHUB_ACTION_PATH/scripts/commit-data.sh" "$DATA"
+    - shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        DATA: ${{ steps.prepare.outputs.data }}
+        PAGE: ${{ steps.prepare.outputs.page }}
+      run: node "$GITHUB_ACTION_PATH/bin/statuslite.js" build --data "$DATA" --out "$PAGE"

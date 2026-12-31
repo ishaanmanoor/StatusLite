@@ -14,7 +14,7 @@ const SERVER_INFO = { name: 'statuslite', title: 'StatusLite status page', versi
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 const CLOSED = ['resolved', 'completed'];
 
-class ToolError extends Error {}
+export class ToolError extends Error {}
 
 const TRUSTED_DATA_HOSTS = new Set(['raw.githubusercontent.com']);
 const PRIVATE_HOST = /^(localhost|.*\.localhost|.*\.local|.*\.internal|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:|\[?fe80:)/i;
@@ -304,17 +304,18 @@ const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error
 
 /**
  * Create a transport-agnostic MCP server.
- * @param {{ getStatus: () => Promise<object>, ask?: (status, question, ctx) => Promise<string> }} opts
+ * `projectTools` act on the local project and run without a status page. Only pass them over stdio.
+ * @param {{ getStatus: () => Promise<object>, ask?: (status, question, ctx) => Promise<string>, projectTools?: object[] }} opts
  */
-export function createMcpServer({ getStatus, ask } = {}) {
-  const tools = ask ? [...TOOLS, ASK_TOOL] : TOOLS;
-  const publicTools = tools.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: READ_ONLY }));
+export function createMcpServer({ getStatus, ask, projectTools = [] } = {}) {
+  const tools = [...projectTools, ...TOOLS, ...(ask ? [ASK_TOOL] : [])];
+  const publicTools = tools.map(({ name, title, description, inputSchema, annotations = READ_ONLY }) => ({ name, title, description, inputSchema, annotations }));
 
   async function callTool(params, ctx) {
     const tool = tools.find((t) => t.name === params?.name);
     if (!tool) return { error: [-32602, `Unknown tool: ${params?.name}`] };
     try {
-      const status = await getStatus();
+      const status = projectTools.includes(tool) ? null : await getStatus();
       const data = await tool.run(status, params.arguments || {}, ctx, ask);
       return { result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data, isError: false } };
     } catch (e) {
@@ -340,6 +341,7 @@ export function createMcpServer({ getStatus, ask } = {}) {
             capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
             serverInfo: SERVER_INFO,
             instructions:
+              (projectTools.length ? 'If this project has no status page yet, call setup_status_page. ' : '') +
               'Read-only access to a StatusLite status page. Call get_status first for the overall picture, then get_service or list_incidents for detail. Times are UTC ISO-8601. Uptime values are percentages.',
           },
         };

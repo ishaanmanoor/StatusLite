@@ -17,6 +17,7 @@ const HELP = `StatusLite - plug-and-play status pages
 Usage: statuslite <command> [options]
 
 Commands
+  setup <url> ["Name=url"]  Add a status page to the project you are in (GitHub)
   init                    Create statuslite.config.json in the current folder
   validate                Check the config for mistakes
   check                   Run every monitor once and update the data folder
@@ -24,7 +25,8 @@ Commands
   templates               List the built-in status page templates
   eject [name]            Copy a built-in template into ./my-status-page
   serve                   Run checks on a schedule and serve the page + API (+ /mcp)
-  mcp                     MCP server for AI agents (stdio by default)
+  mcp                     MCP server for AI agents. With no source option it works on
+                          the current project and can set up its status page
   ai brief                Regenerate the AI status brief
   ai postmortem <id>      Write an AI postmortem for an incident (markdown)
   ai weekly               Write an AI weekly reliability report
@@ -35,11 +37,16 @@ Options
   --data <dir>            Data folder (default: data)
   --out <dir>             Build output (default: dist); eject destination (default: my-status-page)
   --port <n>              Port for serve (default: 3000, or $PORT)
+  --title <text>          (setup) title of the status page
+  --pages                 (setup) publish to GitHub Pages even if a site may already be there
+  --project <dir>         (mcp) project to work on (default: current folder)
   --write                 (ai postmortem) save to incidents/<id>-postmortem.md
   --url <page>            (mcp) any StatusLite page or status.json URL
   --repo <owner/name>     (mcp) a GitHub-hosted StatusLite repo (reads status-data)
   --http                  (mcp) serve Streamable HTTP on --port (default 8787) instead of stdio
 `;
+
+const FLAGS = new Set(['help', 'http', 'pages', 'showcase', 'write']);
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -48,7 +55,7 @@ function parseArgs(argv) {
     if (a.startsWith('--')) {
       const key = a.slice(2);
       const next = argv[i + 1];
-      if (next === undefined || next.startsWith('--')) args[key] = true;
+      if (FLAGS.has(key) || next === undefined || next.startsWith('--')) args[key] = true;
       else args[key] = argv[++i];
     } else args._.push(a);
   }
@@ -75,6 +82,11 @@ async function main() {
   const dataDir = args.data || 'data';
 
   switch (cmd) {
+    case 'setup': {
+      const { setupProject, describe } = await import('../src/setup.js');
+      const services = [sub, ...rest].filter(Boolean);
+      return console.log(describe(await setupProject({ services, title: args.title, pages: args.pages })));
+    }
     case 'init': {
       const target = path.resolve(args.config || 'statuslite.config.json');
       if (fs.existsSync(target)) return console.log(`${path.basename(target)} already exists.`);
@@ -155,7 +167,12 @@ async function main() {
       const { statusSource, createMcpServer, runStdio, serveHttp } = await import('../src/mcp.js');
       const source = { url: args.url, repo: args.repo, data: args.data };
       if (!source.url && !source.repo && !source.data && fs.existsSync(path.join('data', 'status.json'))) source.data = 'data';
-      const server = createMcpServer({ getStatus: statusSource(source) });
+      const fromProject = !source.url && !source.repo && !source.data && !args.http;
+      const project = fromProject && (await import('../src/setup.js'));
+      const dir = path.resolve(args.project || '.');
+      const server = createMcpServer(
+        project ? { getStatus: project.projectStatus(dir), projectTools: project.projectTools(dir) } : { getStatus: statusSource(source) },
+      );
       if (args.http) {
         const port = Number(args.port || env.PORT || 8787);
         await serveHttp(server, { port });
@@ -163,7 +180,7 @@ async function main() {
         console.error(`StatusLite MCP (Streamable HTTP) on http://localhost:${port}/mcp`);
         return;
       }
-      console.error(`StatusLite MCP server ready (stdio) for ${source.url || source.repo || source.data}`);
+      console.error(`StatusLite MCP server ready (stdio) for ${source.url || source.repo || source.data || dir}`);
       await runStdio(server);
       return;
     }
