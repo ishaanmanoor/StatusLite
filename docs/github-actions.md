@@ -7,7 +7,7 @@ In this mode GitHub is the whole stack: **Actions** runs the checks, a **branch*
 You need Node.js 20 or newer and git. Inside the project, run:
 
 ```bash
-npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+npx @ishaanmanoor/statuslite setup https://acme.com "API=https://api.acme.com/health"
 ```
 
 | Service | Write it as |

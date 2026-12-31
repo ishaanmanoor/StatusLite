@@ -308,7 +308,7 @@
   function openConnect() {
     const page = location.origin + location.pathname.replace(/index\.html$/, '');
     const remote = boot.mcpEndpoint ? new URL(boot.mcpEndpoint, page).href : '';
-    const args = ['-y', 'github:ishaanmanoor/StatusLite', 'mcp', '--url', page];
+    const args = ['-y', '@ishaanmanoor/statuslite', 'mcp', '--url', page];
     const json = JSON.stringify({ mcpServers: { statuslite: remote ? { url: remote } : { command: 'npx', args } } }, null, 2);
     const vscode = JSON.stringify({ servers: { statuslite: remote ? { type: 'http', url: remote } : { type: 'stdio', command: 'npx', args } } }, null, 2);
     const cli = remote ? `claude mcp add --transport http statuslite ${remote}` : `claude mcp add statuslite -- npx ${args.join(' ')}`;

@@ -33,7 +33,7 @@ StatusLite turns **one JSON file** into a status page with uptime monitoring, 90
 Run this inside a project that's on GitHub, with your own addresses:
 
 ```bash
-npx github:ishaanmanoor/StatusLite setup https://acme.com "API=https://api.acme.com/health"
+npx @ishaanmanoor/statuslite setup https://acme.com "API=https://api.acme.com/health"
 ```
 
 It adds one folder, `statuslite/`, and one workflow, then prints what's left to do: turn on GitHub Pages and push. Your page appears at `https://<you>.github.io/<repo>/`. If the repository already has a Pages site, setup leaves it alone and shows you how to add the status page to it.
@@ -41,7 +41,7 @@ It adds one folder, `statuslite/`, and one workflow, then prints what's left to 
 **Or ask your AI agent.** Connect it once inside the project, then say "add a status page for our website and API":
 
 ```bash
-claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp
+claude mcp add statuslite -- npx -y @ishaanmanoor/statuslite mcp
 ```
 
 → [Full guide](docs/github-actions.md)
@@ -67,12 +67,12 @@ npm install && npm run dev   # http://localhost:3000
 
 ```bash
 # Claude Code: any StatusLite page, including GitHub Pages
-claude mcp add statuslite -- npx -y github:ishaanmanoor/StatusLite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/
+claude mcp add statuslite -- npx -y @ishaanmanoor/statuslite mcp --url https://ishaanmanoor.github.io/StatusLite/demo/
 ```
 
 ```json
 { "mcpServers": { "statuslite": { "command": "npx",
-  "args": ["-y", "github:ishaanmanoor/StatusLite", "mcp", "--url", "https://your-status-page/"] } } }
+  "args": ["-y", "@ishaanmanoor/statuslite", "mcp", "--url", "https://your-status-page/"] } } }
 ```
 
 Self-hosted pages also expose a remote endpoint at `POST /mcp`. Tools: `get_status`, `list_services`, `get_service`, `list_incidents`, `get_incident`. → [MCP docs](docs/mcp.md)
