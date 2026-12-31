@@ -11,7 +11,7 @@
       { "label": "Docs", "url": "https://ishaanmanoor.github.io/StatusLite/docs.html" },
       { "label": "GitHub", "url": "https://github.com/ishaanmanoor/StatusLite" }
     ],
-    "footer": "This demo checks public services every 5 minutes from GitHub Actions.",
+    "footer": "This demo checks public services from GitHub Actions.",
     "refreshSeconds": 60
   },
   "defaults": {

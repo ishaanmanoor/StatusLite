@@ -3,49 +3,121 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Status page templates — StatusLite</title>
-  <meta name="description" content="Preview the twelve built-in StatusLite status page templates." />
+  <title>StatusLite templates</title>
+  <meta name="description" content="Twelve status page designs, previewed with live demo data." />
+  <meta property="og:title" content="StatusLite templates" />
+  <meta property="og:description" content="Twelve status page designs, previewed with live demo data." />
+  <meta name="theme-color" content="#cfe6f8" />
   <link rel="icon" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/site.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/base.css?v=1" />
+  <link rel="stylesheet" href="assets/site.css?v=6" />
 </head>
 <body>
-  <header class="nav"><div class="wrap nav-inner">
-    <a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a>
-    <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
-    <nav class="nav-links" aria-label="Main"></nav>
-  </div></header>
-  <main class="wrap" style="padding-top:62px;padding-bottom:70px">
-    <p class="eyebrow">Twelve built-in designs</p>
-    <h1>Choose a status page layout.</h1>
-    <p class="lead muted" style="max-width:720px">Each preview uses the live StatusLite demo data. Set <code>site.template</code> in your config to choose a design, then customize it or eject the files into your project.</p>
-    <div class="template-grid" style="margin-top:30px">
-      <article class="card template-card featured"><header><div><h2>Default <code>default</code></h2><p>Status banner with summary numbers, 90-day bars, incident timeline and history table. Used when you set nothing.</p></div><a href="preview/default/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/default/" title="Default status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Classic <code>classic</code></h2><p>A plain page with a solid status banner and system fonts.</p></div><a href="preview/classic/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/classic/" title="Classic status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Hosted <code>hosted</code></h2><p>The familiar hosted status page with a coloured banner and a daily incident log.</p></div><a href="preview/hosted/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/hosted/" title="Hosted status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Minimal <code>minimal</code></h2><p>One quiet column, dotted leaders, automatic dark mode.</p></div><a href="preview/minimal/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/minimal/" title="Minimal status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Terminal <code>terminal</code></h2><p>Command-line output with block-character history.</p></div><a href="preview/terminal/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/terminal/" title="Terminal status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Ops dashboard <code>dashboard</code></h2><p>Dark cards with response-time sparklines and summary numbers.</p></div><a href="preview/dashboard/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/dashboard/" title="Ops dashboard status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Heatmap <code>heatmap</code></h2><p>Daily squares per service, like a contribution graph.</p></div><a href="preview/heatmap/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/heatmap/" title="Heatmap status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Brutalist <code>brutalist</code></h2><p>Heavy borders, giant type, blocky history.</p></div><a href="preview/brutalist/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/brutalist/" title="Brutalist status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Playful <code>playful</code></h2><p>Rounded cards, friendly copy, chat-bubble updates.</p></div><a href="preview/playful/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/playful/" title="Playful status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Retro 95 <code>retro95</code></h2><p>Desktop windows, list views and a taskbar.</p></div><a href="preview/retro95/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/retro95/" title="Retro 95 status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Receipt <code>receipt</code></h2><p>A printed till receipt with a barcode.</p></div><a href="preview/receipt/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/receipt/" title="Receipt status page template preview" loading="lazy"></iframe></article>
-      <article class="card template-card"><header><div><h2>Departures board <code>departures</code></h2><p>A split-flap airport board with a live clock.</p></div><a href="preview/departures/" target="_blank" rel="noopener">Open preview</a></header><iframe src="preview/departures/" title="Departures board status page template preview" loading="lazy"></iframe></article>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./">StatusLite</a>
+      <button class="menu" type="button" aria-expanded="false">Menu</button>
+      <nav aria-label="Main">
+        <a href="actions.html">Get started</a>
+        <a href="templates.html" aria-current="page">Templates</a>
+        <a href="docs.html">Docs</a>
+        <a href="demo/">Live demo</a>
+        <a href="about.html">About</a>
+        <a class="repo" href="https://github.com/ishaanmanoor/StatusLite">GitHub</a>
+      </nav>
     </div>
-    <section class="block" style="margin-top:42px;padding-bottom:0"><h2>Set a template in your config</h2><pre class="code"><code>{ "site": { "template": "dashboard" } }</code></pre><p class="muted" style="margin-top:14px">To edit a built-in design, run <code>statuslite eject dashboard</code>. See the <a href="docs.html#templates">template customization guide</a>.</p></section>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Choose a status page design.</h1>
+      <p class="lead">There are twelve built in, and every preview below is a working page showing the live demo data.</p>
+    </section>
+    <div class="gallery">
+      <article class="wide">
+        <h2>Default <code>default</code></h2>
+        <p>Status banner with summary numbers, 90-day bars, an incident timeline and a history table. Used when you set nothing. <a href="preview/default/">Open Default</a></p>
+        <iframe src="preview/default/" title="Default template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Classic <code>classic</code></h2>
+        <p>A plain page with a solid status banner and system fonts. <a href="preview/classic/">Open Classic</a></p>
+        <iframe src="preview/classic/" title="Classic template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Hosted <code>hosted</code></h2>
+        <p>The familiar hosted status page, with a coloured banner and a daily incident log. <a href="preview/hosted/">Open Hosted</a></p>
+        <iframe src="preview/hosted/" title="Hosted template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Minimal <code>minimal</code></h2>
+        <p>One quiet column with dotted leaders and automatic dark mode. <a href="preview/minimal/">Open Minimal</a></p>
+        <iframe src="preview/minimal/" title="Minimal template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Terminal <code>terminal</code></h2>
+        <p>Command-line output with block-character history. <a href="preview/terminal/">Open Terminal</a></p>
+        <iframe src="preview/terminal/" title="Terminal template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Ops dashboard <code>dashboard</code></h2>
+        <p>Dark cards with response-time sparklines and summary numbers. <a href="preview/dashboard/">Open Ops dashboard</a></p>
+        <iframe src="preview/dashboard/" title="Ops dashboard template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Heatmap <code>heatmap</code></h2>
+        <p>Daily squares per service, like a contribution graph. <a href="preview/heatmap/">Open Heatmap</a></p>
+        <iframe src="preview/heatmap/" title="Heatmap template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Brutalist <code>brutalist</code></h2>
+        <p>Heavy borders, giant type and blocky history. <a href="preview/brutalist/">Open Brutalist</a></p>
+        <iframe src="preview/brutalist/" title="Brutalist template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Playful <code>playful</code></h2>
+        <p>Rounded cards, friendly copy and chat-bubble updates. <a href="preview/playful/">Open Playful</a></p>
+        <iframe src="preview/playful/" title="Playful template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Retro 95 <code>retro95</code></h2>
+        <p>Desktop windows, list views and a taskbar. <a href="preview/retro95/">Open Retro 95</a></p>
+        <iframe src="preview/retro95/" title="Retro 95 template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Receipt <code>receipt</code></h2>
+        <p>A printed till receipt with a barcode. <a href="preview/receipt/">Open Receipt</a></p>
+        <iframe src="preview/receipt/" title="Receipt template preview" loading="lazy"></iframe>
+      </article>
+      <article>
+        <h2>Departures board <code>departures</code></h2>
+        <p>A split-flap airport board with a live clock. <a href="preview/departures/">Open Departures board</a></p>
+        <iframe src="preview/departures/" title="Departures board template preview" loading="lazy"></iframe>
+      </article>
+    </div>
+    <section class="row">
+      <div><h2>How to use one</h2></div>
+      <div>
+        <p>Set its name in <code>statuslite.config.json</code>:</p>
+        <pre tabindex="0"><code>{ <span class="k">"site"</span>: { <span class="k">"template"</span>: <span class="s">"dashboard"</span> } }</code></pre>
+        <p>To change the design itself, copy it into your project with <code>statuslite eject dashboard</code>. The <a href="docs.html#templates">template guide</a> covers the rest.</p>
+      </div>
+    </section>
   </main>
-  <footer class="site">
-    <div class="wrap footer-top">
-      <div class="footer-brand"><a class="logo" href="./"><span class="mark" aria-hidden="true"><span></span></span>StatusLite</a><p>An open-source status page and uptime monitor. Free on GitHub, or one small Node process.</p></div>
-      <div class="footer-col"><h4>Product</h4><ul><li><a href="demo/">Live demo</a></li><li><a href="templates.html">Templates</a></li><li><a href="actions.html">Get started</a></li></ul></div>
-      <div class="footer-col"><h4>Docs</h4><ul><li><a href="docs.html#configuration">Configuration</a></li><li><a href="docs.html#templates">Customise the page</a></li><li><a href="docs.html#mcp">AI agents (MCP)</a></li></ul></div>
-      <div class="footer-col"><h4>Project</h4><ul><li><a href="about.html">About</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite">GitHub</a></li><li><a href="https://github.com/ishaanmanoor/StatusLite/issues">Issues</a></li></ul></div>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>MIT licensed. Made by <a href="https://ishaanmanoor.github.io/">Ishaan Manoor</a>.</span>
+      <nav aria-label="Footer">
+        <a href="docs.html">Documentation</a>
+        <a href="https://github.com/ishaanmanoor/StatusLite/issues">Issues</a>
+        <a href="https://github.com/ishaanmanoor/StatusLite/security/advisories/new">Report a vulnerability</a>
+      </nav>
     </div>
-    <div class="wrap footer-bottom"><span>MIT licensed. Made by <a href="https://github.com/ishaanmanoor">@ishaanmanoor</a> and contributors.</span><a class="live" href="demo/">Demo monitoring live</a></div>
   </footer>
-  <script src="assets/site.js?v=6" defer></script>
+  <script src="assets/site.js?v=7" defer></script>
 </body>
 </html>
