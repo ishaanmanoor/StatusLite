@@ -91,5 +91,7 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/remote.git" show status-data:history/web.json | node -p 'JSON.parse(require("fs").readFileSync(0)).checks.length')" = 2
       - name: Refuse a status-data branch that belongs to something else
         run: |
-          git push -q --force origin HEAD:refs/heads/status-data
-          if bash scripts/attach-data-branch.sh "$RUNNER_TEMP/foreign"; then echo "It should have refused"; exit 1; fi
+          FOREIGN=$(git -c user.name=ci -c user.email=ci@example.com commit-tree -m "Not StatusLite" "HEAD^{tree}")
+          git push -q --force origin "$FOREIGN:refs/heads/status-data"
+          if bash scripts/attach-data-branch.sh "$RUNNER_TEMP/foreign" 2> refusal.txt; then echo "It should have refused"; exit 1; fi
+          grep "wasn't created by StatusLite" refusal.txt

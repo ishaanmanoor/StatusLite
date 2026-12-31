@@ -8,13 +8,13 @@ When a monitor goes **down**, StatusLite records an incident and, on GitHub Acti
 
 ## 2. GitHub issues (recommended for humans)
 
-Open an issue and add the `incident` label. The issue body becomes the incident description, and **each comment becomes a timeline update**. Close the issue to mark it resolved. Add a `minor`, `major`, `critical` or `maintenance` label to set the severity (default `major`), and a `monitor:<id>` label to link affected services.
+Open an issue and add the `incident` label (`status-page` if you used `statuslite setup`; it's the `github.label` setting). The issue body becomes the incident description, and **each comment becomes a timeline update**. Close the issue to mark it resolved. Add a `minor`, `major`, `critical` or `maintenance` label to set the severity (default `major`), and a `monitor:<id>` label to link affected services.
 
 Only issues and comments by the repository **owner, members, collaborators or the Actions bot** are published. Strangers can't post to your status page.
 
 ## 3. Markdown files
 
-Add a file to `incidents/`, for example `incidents/2026-12-06-api-latency.md`:
+Add a file to `incidents/` (`statuslite/incidents/` if you used `statuslite setup`), for example `incidents/2026-12-06-api-latency.md`:
 
 ```markdown
 ---
