@@ -1,0 +1,43 @@
+/* StatusLite template: table. */
+:root { --ink: #101418; --text: #353b42; --muted: #626a73; --line: #dde1e5; --ok: #2b9a66; --warn: #d98a00; --down: #c8382e; --maint: #3a78c9; --none: #e3e6ea; --band: #cfe6f8; --sl-tip-radius: 4px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: var(--text); }
+body { font: 400 16px/1.55 "Inter", system-ui, sans-serif; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { margin: 0; color: var(--ink); font-family: "Satoshi", system-ui, sans-serif; font-weight: 500; letter-spacing: -0.6px; }
+h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.15; }
+h2 { margin: 56px 0 12px; font-size: 26px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid #0b5a9e; outline-offset: 2px; }
+.band { padding-bottom: 40px; background: var(--band); color: var(--ink); }
+.band[data-s="down"] { --band: #f8d3cd; } .band[data-s="warn"] { --band: #fde6b4; }
+.band p { margin: 10px 0 0; }
+header { display: flex; justify-content: space-between; gap: 20px; padding: 24px 0 48px; }
+header > a { font: 700 17px "Satoshi", system-ui, sans-serif; text-decoration: none; }
+header .sl-links { font-size: 15px; }
+header .sl-links a { opacity: 1; text-decoration: underline; }
+.tools { display: flex; align-items: center; gap: 12px; margin: 32px 0 18px; }
+.tools label { flex: none; }
+.tools input { min-width: 0; width: min(280px, 100%); padding: 8px 12px; border: 1px solid #a8b0b8; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
+.scroll { overflow-x: auto; }
+table { width: 100%; min-width: 860px; border-collapse: collapse; }
+.inc { min-width: 520px; }
+th, td { padding: 13px 20px 13px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-color: var(--ink); color: var(--muted); font-size: 14px; font-weight: 400; }
+thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+[aria-sort] button { color: var(--ink); font-weight: 600; }
+[aria-sort="ascending"] button::after { content: " ↑"; } [aria-sort="descending"] button::after { content: " ↓"; }
+tbody th { color: var(--ink); font-weight: 500; }
+tbody th a { text-decoration: none; } tbody th a:hover { text-decoration: underline; }
+tbody small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
+.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-s="ok"] { --c: var(--ok); } [data-s="warn"] { --c: var(--warn); } [data-s="down"] { --c: var(--down); } [data-s="maint"] { --c: var(--maint); } [data-s="none"] { --c: var(--none); }
+.s { white-space: nowrap; }
+.s::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 9px; background: var(--c); }
+.s[data-s="down"] { color: var(--down); font-weight: 600; }
+.bars { display: flex; gap: 2px; width: 268px; height: 24px; }
+.bars i { flex: 1; background: var(--c); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 60px; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer a { margin-left: 16px; }
+@media (max-width: 480px) { header { padding-bottom: 32px; } footer a { margin: 0 16px 0 0; } }

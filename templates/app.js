@@ -81,7 +81,7 @@
     const s = boot.site;
     document.title = s.title;
     if (s.logo) set('#brand', (el) => (el.innerHTML = `<img src="${esc(s.logo)}" alt="${esc(s.title)}">`));
-    set('#links', (el) => (el.innerHTML = (s.links || []).map((l) => `<a href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a>`).join('')));
+    set('#links', (el) => (el.innerHTML = (s.links || []).map((l) => `<a href="${esc(l.url)}" target="_top" rel="noopener">${esc(l.label)}</a>`).join('')));
     set('#footer-text', (el) => (el.textContent = s.footer || ''));
     if (boot.askEndpoint) set('#ask', (el) => (el.hidden = false));
   }
@@ -170,8 +170,16 @@
       <p class="meta spark-foot"><span>Last ${pts.length} checks</span><span>Average ${avg} ms, 95th percentile ${p95} ms</span></p>`;
   }
 
+  // Bars start at the first check instead of showing months of empty days (30 days at least).
+  function span() {
+    const seen = data.monitors.map((m) => m.days.length - m.days.findIndex((d) => d.status !== 'nodata')).filter((n) => n <= 90);
+    return Math.max(30, ...seen);
+  }
+
   function monitorRow(m) {
-    const bars = m.days.map((d, i) => `<span class="bar" data-s="${d.status}" data-m="${esc(m.id)}" data-i="${i}"></span>`).join('');
+    const n = span();
+    const from = Math.max(0, m.days.length - n);
+    const bars = m.days.slice(from).map((d, j) => [d, from + j]).map(([d, i]) => `<span class="bar" data-s="${d.status}" data-m="${esc(m.id)}" data-i="${i}"></span>`).join('');
     const name = m.link ? `<a href="${esc(m.link)}" rel="noopener">${esc(m.name)}</a>` : esc(m.name);
     return `<div class="monitor" id="m-${esc(m.id)}" data-s="${m.status}">
       <div class="mon-head">
@@ -187,8 +195,8 @@
       </div>
       ${m.description ? `<p class="mon-desc">${esc(m.description)}</p>` : ''}
       ${m.status !== 'up' && m.error ? `<p class="mon-error">${esc(m.error)}</p>` : ''}
-      <div class="bars" aria-label="Daily status for the last 90 days">${bars}</div>
-      <div class="bars-foot"><span class="from">90 days ago</span><span class="mid">${pct(m.uptime['90d'])} uptime</span><span class="to">Today</span></div>
+      <div class="bars" aria-label="Daily status for the last ${n} days">${bars}</div>
+      <div class="bars-foot"><span class="from">${n} days ago</span><span class="mid">${pct(m.uptime['90d'])} uptime</span><span class="to">Today</span></div>
       <button class="mon-toggle" type="button" aria-expanded="false">Show response time</button>
       <div class="mon-extra">${sparkline(m.recent)}
         <p class="meta">Uptime: ${pct(m.uptime['24h'])} in 24 hours, ${pct(m.uptime['7d'])} in 7 days, ${pct(m.uptime['30d'])} in 30 days.${m.sslDaysLeft != null ? ` TLS certificate valid for ${m.sslDaysLeft} more days.` : ''}</p>

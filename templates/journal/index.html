@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  StatusLite template: journal
+  Placeholders (written in double braces) filled in at build time:
+    TITLE DESCRIPTION THEME FAVICON ACCENT HEAD BOOT
+  The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
+  documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
+-->
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}" />
+<meta property="og:title" content="{{TITLE}}" />
+<meta property="og:description" content="{{DESCRIPTION}}" />
+<meta name="generator" content="StatusLite" />
+<link rel="icon" href="{{FAVICON}}" />
+<link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<style>:root { --accent-user: {{ACCENT}}; }</style>
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+<header><a href="./" id="brand"><span id="brand-name">{{TITLE}}</span></a><nav class="sl-links" id="links" aria-label="Links"></nav></header>
+<main>
+  <section role="status"><h1 id="headline">Loading status</h1><p class="sub" id="subline"></p></section>
+  <div class="cols">
+    <section aria-label="Log" id="log"></section>
+    <section class="side" aria-labelledby="svc-h"><h2 id="svc-h">Services</h2><ul id="services"></ul></section>
+  </div>
+</main>
+<footer><span><span id="footer-text"></span> Times in <span id="tz">local time</span>.</span><span><a href="#subscribe">Subscribe</a> <a href="https://github.com/ishaanmanoor/StatusLite">Powered by StatusLite</a></span></footer>
+</div>
+
+<dialog id="incident-dialog" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let S = null;
+  const link = (i) => `<a href="#incident/${encodeURIComponent(i.id)}">${S.esc(i.title)}</a>`;
+  const daysBack = (n) => S.fmt(S.dayDate(n), { month: "long", day: "numeric" });
+  function quiet(from, to) {
+    // from and to are days ago, newest first
+    if (to < from) return "";
+    return `<p class="quiet">${from === to ? `Nothing to report on ${daysBack(from)}.` : `Nothing to report from ${daysBack(to)} to ${from === 0 ? "today" : daysBack(from)}.`}</p>`;
+  }
+  window.renderTemplate = (next) => {
+    S = next;
+    const e = S.esc;
+    $("headline").textContent = S.headline;
+    $("subline").textContent = `${S.brief || S.subline} Checked ${S.ago(S.generatedAt)}.`;
+    $("tz").textContent = S.tzLabel;
+    let html = S.actives.map((a) => `<article data-s="${a.state}"><h2>Happening now</h2><h3>${link(a)}</h3><p>Affects ${e(a.component)}.</p>
+      <dl>${a.updates.map((u) => `<dt>${u.time}</dt><dd><strong>${e(u.status)}.</strong> ${e(u.text)}</dd>`).join("")}</dl></article>`).join("");
+    const byDay = new Map();
+    for (const i of S.incidents) byDay.set(i.day, [...(byDay.get(i.day) || []), i]);
+    let next0 = S.actives.length ? 1 : 0;
+    for (const [day, list] of [...byDay].sort((a, b) => a[0] - b[0])) {
+      html += quiet(next0, day - 1);
+      html += `<article><h2>${S.fmt(S.dayDate(day), { weekday: "long", month: "long", day: "numeric" })}</h2>${list.map((i) => `<h3>${link(i)}</h3><p>${i.sub ? `${e(i.sub.replace(/\.$/, ""))}. ` : ""}${e(i.comp)} was affected for ${i.dur}.</p>`).join("")}</article>`;
+      next0 = day + 1;
+    }
+    // Checks before the first one are not "quiet", so stop there.
+    $("log").innerHTML = html + quiet(next0, S.firstDay);
+    $("services").innerHTML = S.components.map((c) => `<li><span>${e(c.name)}</span><span>${c.uptime}%</span><small data-s="${c.current}">${S.LABELS[c.current]}${c.current === "ok" ? `, ${c.latencyNow} ms` : ""}</small></li>`).join("");
+  };
+})();
+</script>
+<script id="sl-boot" type="application/json">{{BOOT}}</script>
+<script src="statusview.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

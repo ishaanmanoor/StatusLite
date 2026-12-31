@@ -133,7 +133,7 @@ main { padding: 28px 0 40px; display: grid; gap: 28px; }
   .mon-name { flex: 1 1 130px; }
   .stats { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; }
   .bars { grid-template-columns: repeat(30, 1fr); }
-  .bars .bar:nth-child(-n + 60) { display: none; }
+  .bars .bar:nth-last-child(n + 31) { display: none; }
   .bars-foot .from { visibility: hidden; }
   .stats .lat, .legend { display: none; }
 }
