@@ -172,3 +172,17 @@ test('days start at midnight in the configured time zone', async () => {
   const { errors } = normalizeConfig({ timezone: 'Mars/Base', monitors: [{ name: 'a', url: 'https://a.example' }] }, {});
   assert.ok(errors.some((e) => e.startsWith('timezone:')));
 });
+
+test('website: every page has the shared menu and no dead internal links', () => {
+  const out = tmp();
+  const { config } = normalizeConfig({ monitors: [{ name: 'A', url: 'https://a.example' }] }, {});
+  buildSite(config, buildStatus(config, new Store(tmp())), { out, showcase: true });
+  const menu = JSON.parse(fs.readFileSync('website/assets/navigation.json', 'utf8'));
+  for (const page of fs.readdirSync('website').filter((f) => f.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(out, page), 'utf8');
+    const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)[1];
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]), menu.map((i) => [i.href, i.label]), page);
+    for (const [, url] of html.matchAll(/(?:href|src)="(?!https?:|#|data:)([^"?#]+)/g)) assert.ok(fs.existsSync(path.join(out, url)), `${page} links to missing ${url}`);
+    for (const [, id] of html.matchAll(/href="docs\.html#([\w-]+)"/g)) assert.ok(fs.existsSync(path.join(out, 'docs', `${id}.md`)), `${page} links to missing doc ${id}`);
+  }
+});
