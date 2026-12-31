@@ -2,7 +2,7 @@
 <!--
   StatusLite template: heatmap
   Placeholders (written in double braces) filled in at build time:
-    TITLE DESCRIPTION THEME FAVICON HEAD BOOT
+    TITLE DESCRIPTION THEME FAVICON ACCENT HEAD BOOT
   The page is drawn by window.renderTemplate(S) at the bottom; statusview.js
   documents the S object. Keep the <script id="sl-boot"> tag, statusview.js and app.js.
 -->
@@ -18,31 +18,28 @@
 <link rel="icon" href="{{FAVICON}}" />
 <link rel="alternate" type="application/atom+xml" title="Incidents (Atom)" href="feed.xml" />
 <link rel="alternate" type="application/rss+xml" title="Incidents (RSS)" href="rss.xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
+<style>:root { --accent-user: {{ACCENT}}; }</style>
 {{HEAD}}
 </head>
 <body>
 <div class="wrap">
-  <header><a class="brand" href="./"><b aria-hidden="true"></b><span id="brand-name">{{TITLE}}</span></a><nav class="sl-links" id="links" aria-label="Links"></nav><a class="btn" href="#subscribe">Watch</a></header>
-  <main style="display:flex;flex-direction:column;gap:28px">
-    <div class="card flash" role="status" id="flash"><i aria-hidden="true"></i><div><h1 id="hl">Loading status</h1><p id="sl"></p><p class="brief" id="brief" hidden></p></div></div>
-
-    <section class="card big" aria-labelledby="all">
-      <div class="big-head"><h2 id="all">All systems · last 13 weeks</h2><span class="mono" id="avg"></span></div>
-      <div class="hm-wrap"><div class="hm lg" id="hm-all" role="img" aria-label="Worst daily status across all components"></div></div>
-      <div class="legend" aria-hidden="true">Less issues <i style="background:var(--ok)"></i><i style="background:var(--maint)"></i><i style="background:var(--warn)"></i><i style="background:var(--down)"></i> More issues</div>
-    </section>
-
-    <section aria-labelledby="cmp"><h2 class="sh" id="cmp">Components</h2><div class="grid" id="grid"></div></section>
-
-    <section aria-labelledby="ac" id="act-sec"><h2 class="sh" id="ac">Active incidents</h2><div id="actives"></div></section>
-
-    <section aria-labelledby="hi"><h2 class="sh" id="hi">Incident history</h2><ul class="card hist" id="hist"></ul></section>
-  </main>
-  <footer><span><span id="footer-text"></span> Each square is one day. Hover for details.</span><span>Times in <span id="tz">local time</span> · <a href="https://github.com/ishaanmanoor/StatusLite">StatusLite</a></span></footer>
+<header><a href="./" id="brand"><span id="brand-name">{{TITLE}}</span></a><nav class="sl-links" id="links" aria-label="Links"></nav></header>
+<main>
+  <section role="status"><h1 id="headline">Loading status</h1><p class="sub" id="subline"></p></section>
+  <div class="cols">
+    <fieldset id="services"><legend>Show</legend></fieldset>
+    <div>
+      <div class="months" id="months"></div>
+      <p class="legend" aria-hidden="true"><i data-s="ok"></i>Operational <i data-s="warn"></i>Degraded <i data-s="down"></i>Outage <i data-s="maint"></i>Maintenance</p>
+      <section aria-labelledby="inc-h"><h2 id="inc-h">Incidents</h2><ul class="inc" id="inc"></ul></section>
+    </div>
+  </div>
+</main>
+<footer><span><span id="footer-text"></span> Times in <span id="tz">local time</span>.</span><span><a href="#subscribe">Subscribe</a> <a href="https://github.com/ishaanmanoor/StatusLite">Powered by StatusLite</a></span></footer>
 </div>
 
 <dialog id="incident-dialog" aria-labelledby="dlg-title">
@@ -53,42 +50,48 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const C = { ok: "var(--ok)", warn: "var(--warn)", down: "var(--down)", maint: "var(--maint)", none: "var(--empty)" };
   const RANK = { none: 0, ok: 1, maint: 2, warn: 3, down: 4 };
-  const link = (id, text) => `<a href="#incident/${encodeURIComponent(id)}">${text}</a>`;
-  let S = null;
+  let S = null, pick = "";
 
-  function render() {
+  function draw() {
     const e = S.esc;
-    $("flash").dataset.s = S.overallState;
-    $("hl").textContent = S.headline;
-    $("sl").textContent = S.subline;
-    $("brief").hidden = !S.brief;
-    $("brief").textContent = S.brief;
-    $("avg").textContent = `${S.overallUptime}% avg uptime`;
-    $("tz").textContent = S.tzLabel;
-    const ref = S.components[0]?.days || [];
-    const lead = ref.length ? ref[0].date.getDay() : 0;
-    const cells = (days, tip) => Array(lead).fill(`<div style="visibility:hidden"></div>`).concat(days.map((d, i) =>
-      `<div style="background:${C[d.state]}"${tip(d, i)}></div>`)).join("");
-    const worst = ref.map((_, i) => S.components.map(c => c.days[i]).filter(Boolean).reduce((a, d) => RANK[d.state] > RANK[a.state] ? d : a));
-    $("hm-all").innerHTML = cells(worst, (d, i) => S.tipAll(i));
-    $("grid").innerHTML = S.components.map(c => `
-      <article class="card comp">
-        <div class="comp-top"><div><h3 style="font-size:14px">${e(c.name)}</h3>${c.note ? `<small>${e(c.note)}</small>` : ""}</div><span class="lbl" style="color:${C[c.current]};border-color:${C[c.current]}">${S.LABELS[c.current]}</span></div>
-        <div class="hm-wrap"><div class="hm">${cells(c.days, (d) => S.tip(d, c.name))}</div></div>
-        <div class="comp-foot mono"><span>${c.days.filter(d => d.state === "warn" || d.state === "down").length} incident days</span><span>${c.uptime}%</span></div>
-      </article>`).join("");
-    $("act-sec").hidden = !S.actives.length;
-    $("actives").innerHTML = S.actives.map(a => `
-      <p class="act-title">${link(a.id, e(a.title))} <span>· ${e(a.component)} · since ${a.started}</span></p>
-      <div class="card act"><ol>${a.updates.map(u => `<li><span class="mono" style="color:var(--muted)">${u.time}</span><b style="font-weight:600">${e(u.status)}</b><p style="margin:0">${e(u.text)}</p></li>`).join("")}</ol></div>`).join("");
-    $("hist").innerHTML = S.incidents.length
-      ? S.incidents.map(i => `<li><i style="background:${C[i.sev]}"></i><span>${link(i.id, e(i.title))}<small>${e(i.comp)} · ${S.fmt(i.date, { month: "short", day: "numeric" })}</small></span><span class="mono" style="color:var(--muted)">${i.dur}</span></li>`).join("")
-      : `<li><i style="background:var(--ok)"></i><span>No incidents in the last 90 days.</span><span></span></li>`;
+    const one = S.components.find((c) => c.id === pick);
+    $("services").innerHTML = "<legend>Show</legend>" + [{ id: "", name: "All services", uptime: S.overallUptime }, ...S.components].map((c) =>
+      `<label><input type="radio" name="service" value="${e(c.id)}" ${c.id === pick ? "checked" : ""}><span>${e(c.name)}</span><small>${c.uptime}%</small></label>`).join("");
+    const months = new Map();
+    for (let i = 90 - S.span; i < 90; i++) {
+      const days = (one ? [one] : S.components).map((c) => c.days[i]).filter(Boolean);
+      const date = days[0]?.date || S.dayDate(89 - i);
+      const state = days.reduce((a, d) => (RANK[d.state] > RANK[a] ? d.state : a), "none");
+      const key = S.fmt(date, { month: "long", year: "numeric" });
+      if (!months.has(key)) months.set(key, { first: new Date(date.getFullYear(), date.getMonth(), 1), days: new Map() });
+      months.get(key).days.set(date.getDate(), `<td data-s="${state}"${one ? S.tip(one.days[i], one.name) : S.tipAll(i)}>${date.getDate()}</td>`);
+    }
+    $("months").innerHTML = [...months].reverse().map(([name, m]) => {
+      const total = new Date(m.first.getFullYear(), m.first.getMonth() + 1, 0).getDate();
+      const cells = [...Array(m.first.getDay()).fill("<td></td>"), ...Array.from({ length: total }, (_, d) => m.days.get(d + 1) || `<td>${d + 1}</td>`)];
+      const weeks = [];
+      while (cells.length) weeks.push(`<tr>${cells.splice(0, 7).join("")}</tr>`);
+      return `<table><caption>${name}</caption><thead><tr>${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${weeks.join("")}</tbody></table>`;
+    }).join("");
+    const list = [...S.actives.map((a) => ({ id: a.id, title: a.title, comp: a.component, date: new Date(a.startedAt), dur: a.status })), ...S.incidents]
+      .filter((i) => !one || i.comp.split(", ").includes(one.name));
+    $("inc").innerHTML = list.length
+      ? list.map((i) => `<li><time>${S.fmt(i.date, { month: "short", day: "numeric" })}</time><a href="#incident/${encodeURIComponent(i.id)}">${e(i.title)}</a><span>${e(i.dur)}</span></li>`).join("")
+      : "<li>None in the last 90 days.</li>";
   }
-
-  window.renderTemplate = (next) => { S = next; render(); };
+  $("services").addEventListener("change", (ev) => {
+    pick = ev.target.value;
+    draw();
+    document.querySelector("#services :checked").focus();
+  });
+  window.renderTemplate = (next) => {
+    S = next;
+    $("headline").textContent = S.headline;
+    $("subline").textContent = `${S.brief || S.subline} Checked ${S.ago(S.generatedAt)}.`;
+    $("tz").textContent = S.tzLabel;
+    draw();
+  };
 })();
 </script>
 <script id="sl-boot" type="application/json">{{BOOT}}</script>

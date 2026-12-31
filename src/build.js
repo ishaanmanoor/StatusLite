@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escapeHtml } from './markdown.js';
 import { publicFiles } from './outputs.js';
-import { BUILTIN_TEMPLATES } from './config.js';
+import { BUILTIN_TEMPLATES, RETIRED_TEMPLATES } from './config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const TEMPLATES_DIR = path.join(ROOT, 'templates');
@@ -20,6 +20,7 @@ export function resolveTemplate(name = 'default', cwd = process.cwd()) {
   }
   const dir = path.resolve(cwd, name);
   if (!fs.existsSync(path.join(dir, 'index.html'))) {
+    if (RETIRED_TEMPLATES.includes(name)) return resolveTemplate('default');
     throw new Error(`site.template: "${name}" is not a built-in template (${BUILTIN_TEMPLATES.join(', ')}) and has no index.html`);
   }
   return { name, dir, builtin: false };
@@ -58,13 +59,6 @@ function copyDir(src, dest, keep = () => true) {
     if (entry.isDirectory()) copyDir(s, d);
     else fs.copyFileSync(s, d);
   }
-}
-
-function projectNavigation(siteUrl) {
-  const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'website', 'assets', 'navigation.json'), 'utf8'));
-  const demoUrl = siteUrl || 'https://ishaanmanoor.github.io/StatusLite/demo/';
-  const websiteRoot = new URL('../', demoUrl);
-  return items.map((item) => ({ label: item.label, url: new URL(item.href, websiteRoot).href }));
 }
 
 export function resolveDataUrl(cfg, env = process.env) {
@@ -127,7 +121,8 @@ function writePage(cfg, status, dir, opts) {
 
 export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl = '', askEndpoint = '', mcpEndpoint = '' } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
-  const pageCfg = showcase ? { ...cfg, site: { ...cfg.site, links: projectNavigation(cfg.site.url) } } : cfg;
+  const withLink = (label, url, site = {}) => ({ ...cfg, site: { ...cfg.site, ...site, links: [{ label, url }] } });
+  const pageCfg = showcase ? withLink('Back to site', '../') : cfg;
   const pageDir = showcase ? path.join(out, 'demo') : out;
   writePage(pageCfg, status, pageDir, { dataUrl, askEndpoint, mcpEndpoint });
 
@@ -138,7 +133,7 @@ export function buildSite(cfg, status, { out = 'dist', showcase = false, dataUrl
     fs.copyFileSync(path.join(TEMPLATES_DIR, 'favicon.svg'), path.join(out, 'favicon.svg'));
     // A live preview of every built-in template, for the website's template gallery.
     for (const name of BUILTIN_TEMPLATES) {
-      const previewCfg = { ...pageCfg, site: { ...pageCfg.site, template: name, css: '', head: '' } };
+      const previewCfg = withLink('Back to templates', '../../templates.html', { template: name, css: '', head: '' });
       writePage(previewCfg, status, path.join(out, 'preview', name), { dataUrl });
     }
   }
